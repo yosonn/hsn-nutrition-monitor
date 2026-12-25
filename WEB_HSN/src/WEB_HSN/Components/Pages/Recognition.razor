@@ -1,3 +1,5 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Settings
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Site
 @page "/recognition"
 @using WEB_HSN.Services.Hsn
 @inject IHsnService HsnService
@@ -217,6 +219,13 @@
                                StartIcon="@Icons.Material.Filled.CameraAlt" FullWidth="true">相機</MudButton>
                 </div>
             </div>
+                    @if (Settings.GetValue<bool>("Portfolio:Samples"))
+            {
+                <MudButton Variant="Variant.Text" Color="Color.Primary" Class="mt-3" OnClick="TryMealAsync">
+                    試試雞腿便當的餐前照
+                </MudButton>
+                <p class="mud-typography-body2">會用本機模型辨識範例照片。儲存後，可在這餐的「剩食」步驟接著試餐後照。</p>
+            }
         </section>
         }
     }
@@ -286,6 +295,23 @@
     {
         // 背景工作可能在非 UI 執行緒完成，需 marshalling 回 renderer
         await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task TryMealAsync()
+    {
+        if (!Settings.GetValue<bool>("Portfolio:Samples")) return;
+        ClearDraftCheck();
+        try
+        {
+            var bytes = await System.IO.File.ReadAllBytesAsync(Path.Combine(Site.WebRootPath, "samples", "before.jpg"));
+            var employeeId = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId ?? "";
+            State.StartRecognition(bytes, "before.jpg", $"data:image/jpeg;base64,{Convert.ToBase64String(bytes)}",
+                employeeId, DetermineMealType(DateTime.Now), null);
+        }
+        catch (IOException)
+        {
+            await DialogService.ShowMessageBoxAsync("找不到餐前範例", "請確認範例照片已解壓縮。");
+        }
     }
 
     private async Task HandleImageUpload(InputFileChangeEventArgs e)

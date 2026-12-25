@@ -22,7 +22,7 @@ async function initialize(dir) {
   if(![336,448,518].includes(width))throw new Error('unsupported image resolution');
   if(config.format!=='hsn-dino14-v1'||!Array.isArray(config.heads)||config.heads.length!==3||![384,768].includes(dims))throw new Error('unsupported model version');
   if (new Set(config.heads.map(h=>h.file)).size !== 3) throw new Error('duplicate classifier');
-  const ort=require(path.join(dir,'node_modules','onnxruntime-node'));
+  const ort=require('onnxruntime-node');
   const create=(id,sha,threads=3)=>ort.InferenceSession.create(checked(dir,id,sha),{...opts,intraOpNumThreads:threads});
   const encoder=await create('encoder.onnx',config.encoder);
   const heads=[];
@@ -201,6 +201,11 @@ async function extract(engine,sharp,image,whole=true) {
   return predictions;
 }
 
+async function warmup(dir) {
+  model = initialize(dir);
+  await model;
+}
+
 let model,disabledUntil=0;
 async function inspect(sharp,image,allowZoom=true) {
   const dir=process.env.HSN_INGREDIENT_MODEL;
@@ -229,4 +234,4 @@ async function inspect(sharp,image,allowZoom=true) {
     return null;
   }
 }
-module.exports={noVisibleGreen,inspect,extract,initialize,summarize,poolMeal,topMeals,poolCues};
+module.exports={warmup,noVisibleGreen,inspect,extract,initialize,summarize,poolMeal,topMeals,poolCues};

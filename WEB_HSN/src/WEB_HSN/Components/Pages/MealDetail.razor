@@ -1,3 +1,5 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Settings
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Site
 @page "/meal/{LogId}/{Date}"
 @using HSN.Leftovers
 @using System.Globalization
@@ -239,6 +241,12 @@
                                    StartIcon="@Icons.Material.Filled.CameraAlt" FullWidth="true" Disabled="@(!CanUploadLeftover)">相機</MudButton>
                     </div>
                 </div>
+                @if (Settings.GetValue<bool>("Portfolio:Samples"))
+                {
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Disabled="@(!CanUploadLeftover)"
+                               OnClick="TryLeftoverAsync">載入雞腿便當的餐後照</MudButton>
+                    <p>僅適合搭配範例中的餐前便當。請先核對食材和剩餘比例。</p>
+                }
                 @if (_meal.IsLeftover == true && _savedLeftover is null && _leftoverPhoto is null
                       && !string.IsNullOrEmpty(_meal.LeftoverPhotoBase64) && !string.IsNullOrEmpty(_meal.PhotoBase64))
                 {
@@ -1056,7 +1064,11 @@
         }
     }
 
-    private async Task HandleLeftoverUpload(InputFileChangeEventArgs e)
+    private Task HandleLeftoverUpload(InputFileChangeEventArgs e) => LoadAfterAsync(e.File);
+    private Task TryLeftoverAsync() => Settings.GetValue<bool>("Portfolio:Samples")
+        ? LoadAfterAsync(null) : Task.CompletedTask;
+
+    private async Task LoadAfterAsync(IBrowserFile? file)
     {
         if (_meal is null || !_isLeftoverMode || !CanUploadLeftover) return;
 
@@ -1066,11 +1078,13 @@
         StateHasChanged();
         try
         {
-            var file = e.File;
-            var photo = await BrowserMealPhoto.ReadAsync(file, cancellationToken: _jobTracking.Token);
+            var photo = file is null
+                ? new BrowserMealPhoto(await System.IO.File.ReadAllBytesAsync(
+                    Path.Combine(Site.WebRootPath, "samples", "after.jpg"), _jobTracking.Token), "image/jpeg", null)
+                : await BrowserMealPhoto.ReadAsync(file, cancellationToken: _jobTracking.Token);
             if (!_isLeftoverMode) return;
             _leftoverPhoto = photo.Bytes;
-            _leftoverPhotoFileName = file.Name;
+            _leftoverPhotoFileName = file?.Name ?? "after.jpg";
             _leftoverPhotoType = photo.ContentType;
             await PreviewLeftoverAsync();
         }

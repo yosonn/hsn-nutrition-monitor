@@ -10,6 +10,25 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+      - name: Check launcher and model files
+        shell: pwsh
+        run: |
+          foreach ($script in Get-ChildItem start/*.ps1) {
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($script.FullName,[ref]$null,[ref]$errors)
+            if ($errors) {throw $errors[0]}
+          }
+          foreach ($asset in Get-Content vision/weights.json -Raw | ConvertFrom-Json) {
+            if ((Get-FileHash "vision/$($asset.name)").Hash -ne $asset.sha256) {throw $asset.name}
+          }
+          npm.cmd ci --prefix vision --include=optional --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) {throw 'Node dependency installation failed'}
+          node -e "for (const pkg of Object.keys(require('./vision/package.json').dependencies)) require('./vision/node_modules/'+pkg)"
+          if ($LASTEXITCODE -ne 0) {throw 'Node runtime test failed'}
+          node --check vision/server.cjs
       - run: dotnet run --project demo
       - run: dotnet build API_HSN/src/API_HSN
       - run: dotnet build API_HSN_DDM/src/API_HSN_DDM

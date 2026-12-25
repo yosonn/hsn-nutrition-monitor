@@ -25,3 +25,10 @@
 *.pt
 *.npz
 *.jsonl
+
+.local/
+vision/*.partial
+*.out.log
+*.err.log
+.env
+*.tmp

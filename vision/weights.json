@@ -1,0 +1,26 @@
+[
+  {
+    "name": "cues.onnx",
+    "sha256": "fe19dfdab8d5307ed53cdc2b13fd88ac66ccda5cfb873b01f1e1e865316018ed"
+  },
+  {
+    "name": "p1.onnx",
+    "sha256": "0fddee1f0c860259fcdd0c112de5a259928f2196f41cf1a6088973a1e14e7bec"
+  },
+  {
+    "name": "p2.onnx",
+    "sha256": "627f24005f8d3e6fdceafcbdb45ddf94e3d52f6c69cd0b136f255add982879ea"
+  },
+  {
+    "name": "p4.onnx",
+    "sha256": "52e2c4a15743681530ec0ecc5a82f475ad023d344bed5ea8dc0860849e55dfc5"
+  },
+  {
+    "name": "regions.onnx",
+    "sha256": "6239af81fe4c10f51ded8ac8eb178e6153d706b62d66413260dbdb488c25bea8"
+  },
+  {
+    "name": "taiwan101.onnx",
+    "sha256": "485f3e65659b3adc012c01f21494852355b387583775b6ecba62ca94dff9249f"
+  }
+]
