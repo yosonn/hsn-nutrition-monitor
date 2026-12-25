@@ -1,0 +1,17 @@
+name: Build and check leftovers
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --project demo
+      - run: dotnet build API_HSN/src/API_HSN
+      - run: dotnet build API_HSN_DDM/src/API_HSN_DDM
+      - run: dotnet build WEB_HSN/src/WEB_HSN
+      - run: dotnet build Expo.HSN

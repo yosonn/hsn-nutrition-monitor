@@ -1,0 +1,548 @@
+@page "/profile"
+@inject IHsnService HsnService
+@inject ISnackbar Snackbar
+@inject NavigationManager Nav
+
+<PageTitle>個人檔案</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-6 pb-16">
+
+    @if (_isLoading)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-6" />
+    }
+
+    <!-- 使用者頭像 -->
+    <div class="d-flex align-center justify-space-between mb-8 flex-wrap gap-2">
+        <div class="d-flex align-center">
+            <MudAvatar Style="height:72px; width:72px; font-size:2rem; background-color:#00695C; color:white;">
+                @(_profile.UserName?.FirstOrDefault() ?? '-')
+            </MudAvatar>
+            <div class="ml-4">
+                <MudText Typo="Typo.h5" HtmlTag="h1" Style="font-weight:bold; color:#37474f; font-size:clamp(1.25rem, 3vw, 1.5rem);">@(_profile.UserName ?? "載入中...")</MudText>
+                <div class="d-flex align-center gap-2 mt-1 flex-wrap">
+                    @if (!string.IsNullOrEmpty(_profile.Gender))
+                    {
+                        var isFemale = _profile.Gender!.StartsWith("F", StringComparison.OrdinalIgnoreCase) || _profile.Gender == "女";
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined"
+                                 Color="@(isFemale ? Color.Secondary : Color.Info)"
+                                 Icon="@(isFemale ? Icons.Material.Filled.Female : Icons.Material.Filled.Male)">
+                            @(isFemale ? "女" : "男")
+                        </MudChip>
+                    }
+                    else
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default">
+                            性別未設定
+                        </MudChip>
+                    }
+                    @if (_profile.Birthday.HasValue)
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary"
+                                 Icon="@Icons.Material.Filled.Cake">
+                            @_profile.Birthday.Value.ToString("yyyy/MM/dd")（@_profile.Age 歲）
+                        </MudChip>
+                    }
+                    else if (_profile.Age.HasValue)
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary"
+                                 Icon="@Icons.Material.Filled.Cake">
+                            @_profile.Age 歲
+                        </MudChip>
+                    }
+                    else
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default"
+                                 Icon="@Icons.Material.Filled.Cake">
+                            生日未設定
+                        </MudChip>
+                    }
+                </div>
+            </div>
+        </div>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                   StartIcon="@Icons.Material.Filled.Edit"
+                   OnClick="@(() => _showEditMetric = !_showEditMetric)">
+            編輯資料
+        </MudButton>
+    </div>
+
+    <!-- 生理數據與指標 -->
+    <div class="d-flex align-center mb-4">
+        <div style="width:5px; height:24px; background-color:#009688; margin-right:10px; border-radius:2px;"></div>
+        <MudText Typo="Typo.h6" id="profile-metrics-heading" Style="color:#37474f; font-weight:bold;">生理數據與指標</MudText>
+    </div>
+
+    <dl class="hsn-profile-metrics mb-6" aria-labelledby="profile-metrics-heading">
+        @foreach (var m in _metrics)
+        {
+            <div class="hsn-surface hsn-profile-metric">
+                <dt>@m.Label</dt>
+                <dd>@m.Value <small>@m.Unit</small></dd>
+            </div>
+        }
+    </dl>
+
+    <!-- 個人資料編輯（可收合） -->
+    @if (_showEditMetric)
+    {
+        <MudPaper id="health-metrics" Class="pa-4 rounded-lg mb-6 hsn-anchor" Elevation="1">
+            <MudText Typo="Typo.subtitle2" Color="Color.Secondary" Class="mb-3">更新個人資料</MudText>
+            <MudGrid Spacing="3">
+                <MudItem xs="6" sm="3">
+                    <MudNumericField T="int?" Label="身高" @bind-Value="_editHeight"
+                                     Variant="Variant.Outlined" Adornment="Adornment.End" AdornmentText="cm"
+                                     Min="100" Max="250" />
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudNumericField T="decimal?" Label="體重" @bind-Value="_editWeight"
+                                     Variant="Variant.Outlined" Adornment="Adornment.End" AdornmentText="kg"
+                                     Min="20" Max="300" Step="0.1m" Format="F1" />
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudSelect T="string" Label="性別" @bind-Value="_editGender"
+                               Variant="Variant.Outlined" Placeholder="請選擇...">
+                        <MudSelectItem Value="@("M")">男</MudSelectItem>
+                        <MudSelectItem Value="@("F")">女</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudDatePicker Label="生日" @bind-Date="_editBirthday"
+                                   Variant="Variant.Outlined" DateFormat="yyyy/MM/dd"
+                                   MaxDate="@DateTime.Today"
+                                   PickerVariant="PickerVariant.Dialog" />
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudNumericField T="int?" Label="收縮壓" @bind-Value="_editSystolic"
+                                     Variant="Variant.Outlined" Adornment="Adornment.End" AdornmentText="mmHg"
+                                     Min="60" Max="250" />
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudNumericField T="int?" Label="舒張壓" @bind-Value="_editDiastolic"
+                                     Variant="Variant.Outlined" Adornment="Adornment.End" AdornmentText="mmHg"
+                                     Min="30" Max="150" />
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudNumericField T="decimal?" Label="空腹血糖" @bind-Value="_editBloodGlucose"
+                                     Variant="Variant.Outlined" Adornment="Adornment.End" AdornmentText="mg/dL"
+                                     Min="20" Max="600" Step="1m" Format="F0" />
+                </MudItem>
+            </MudGrid>
+            <MudText Typo="Typo.caption" Class="hsn-muted mt-2 d-block">
+                BMI 由身高與體重自動計算，不需手動輸入。血壓需收縮壓與舒張壓都填才會儲存。
+            </MudText>
+            <div class="d-flex justify-end gap-2 mt-3">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                           OnClick="@(() => _showEditMetric = false)">取消</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
+                           OnClick="SaveHealthMetric" Disabled="@_isSavingMetric"
+                           StartIcon="@Icons.Material.Filled.Save">
+                    @(_isSavingMetric ? "儲存中..." : "儲存")
+                </MudButton>
+            </div>
+        </MudPaper>
+    }
+
+    <ProfileFoodSettings />
+
+    <!-- 每日營養計畫 (活動因子 / 壓力因子 + 計算結果) -->
+    <div class="d-flex align-center mb-4">
+        <div style="width:5px; height:24px; background-color:#3F51B5; margin-right:10px; border-radius:2px;"></div>
+        <MudText Typo="Typo.h6" Style="color:#37474f; font-weight:bold;">每日營養計畫</MudText>
+    </div>
+
+    <MudPaper Class="pa-4 rounded-lg mb-6" Elevation="1">
+        @if (_showEditPlan)
+        {
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="decimal?" Label="活動因子" @bind-Value="_editActivityFactor"
+                               Variant="Variant.Outlined" Dense="true" Placeholder="請選擇...">
+                        @foreach (var af in NutritionPlan.ActivityFactors)
+                        {
+                            <MudSelectItem T="decimal?" Value="@((decimal?)af.Value)">@af.Label</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
+                               StartIcon="@Icons.Material.Filled.HelpOutline"
+                               OnClick="@(() => _showActivityInfo = true)"
+                               Class="mt-1">
+                        活動因子說明
+                    </MudButton>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="decimal?" Label="壓力因子" @bind-Value="_editStressFactor"
+                               Variant="Variant.Outlined" Dense="true" Placeholder="請選擇...">
+                        @foreach (var sf in NutritionPlan.StressFactors)
+                        {
+                            <MudSelectItem T="decimal?" Value="@((decimal?)sf.Value)">@sf.Label</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+            </MudGrid>
+            <div class="d-flex justify-end gap-2 mt-3">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                           OnClick="CancelEditPlan" Disabled="@_isSavingPlan">取消</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
+                           OnClick="SaveNutritionPlan" Disabled="@_isSavingPlan"
+                           StartIcon="@Icons.Material.Filled.Save">
+                    @(_isSavingPlan ? "儲存中..." : "儲存因子")
+                </MudButton>
+            </div>
+        }
+        else
+        {
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6">
+                    <MudText Typo="Typo.caption" Style="color:#9E9E9E;">活動因子</MudText>
+                    <MudText Typo="Typo.body1" Style="font-weight:500; color:#37474f;">
+                        @(NutritionPlan.FindActivityLabel(_profile.ActivityFactor) ?? "未設定")
+                    </MudText>
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
+                               StartIcon="@Icons.Material.Filled.HelpOutline"
+                               OnClick="@(() => _showActivityInfo = true)"
+                               Class="mt-1">
+                        活動因子說明
+                    </MudButton>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudText Typo="Typo.caption" Style="color:#9E9E9E;">壓力因子</MudText>
+                    <MudText Typo="Typo.body1" Style="font-weight:500; color:#37474f;">
+                        @(NutritionPlan.FindStressLabel(_profile.StressFactor) ?? "未設定")
+                    </MudText>
+                </MudItem>
+            </MudGrid>
+            <div class="d-flex justify-end gap-2 mt-3">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                           OnClick="EnterEditPlan"
+                           StartIcon="@Icons.Material.Filled.Edit">
+                    編輯
+                </MudButton>
+            </div>
+        }
+
+        @{
+            var previewGender = _editGender ?? _profile.Gender;
+            var previewAge = _editBirthday.HasValue ? CalcAge(_editBirthday.Value) : _profile.Age;
+            var preview = NutritionPlan.Build(previewGender, _profile.Height, _profile.Weight, previewAge,
+                                              _editActivityFactor ?? _profile.ActivityFactor,
+                                              _editStressFactor ?? _profile.StressFactor);
+        }
+        @if (preview != null)
+        {
+            <MudDivider Class="my-3" />
+            <MudGrid Spacing="2">
+                <MudItem xs="6" sm="3"><MudText Typo="Typo.caption">基礎代謝 BEE</MudText><MudText Typo="Typo.body1" Style="font-weight:bold;">@preview.Bee.ToString("N0") kcal</MudText></MudItem>
+                <MudItem xs="6" sm="3"><MudText Typo="Typo.caption">每日熱量 TEE</MudText><MudText Typo="Typo.body1" Style="font-weight:bold; color:#009688;">@preview.Tee.ToString("N0") kcal</MudText></MudItem>
+                <MudItem xs="6" sm="3"><MudText Typo="Typo.caption">蛋白質</MudText><MudText Typo="Typo.body1" Style="font-weight:bold; color:#5C6BC0;">@preview.ProteinGrams g</MudText></MudItem>
+                <MudItem xs="6" sm="3"><MudText Typo="Typo.caption">碳水化合物</MudText><MudText Typo="Typo.body1" Style="font-weight:bold; color:#FB8C00;">@preview.CarbsGrams g</MudText></MudItem>
+                <MudItem xs="6" sm="3"><MudText Typo="Typo.caption">脂肪</MudText><MudText Typo="Typo.body1" Style="font-weight:bold; color:#7E57C2;">@preview.FatGrams g</MudText></MudItem>
+                <MudItem xs="6" sm="3"><MudText Typo="Typo.caption">鈉</MudText><MudText Typo="Typo.body1" Style="font-weight:bold; color:#EF5350;">@preview.SodiumMg mg</MudText></MudItem>
+                <MudItem xs="6" sm="3"><MudText Typo="Typo.caption">膳食纖維</MudText><MudText Typo="Typo.body1" Style="font-weight:bold; color:#43A047;">@preview.FiberGrams g</MudText></MudItem>
+            </MudGrid>
+        }
+        else
+        {
+            <MudDivider Class="my-3" />
+            <MudAlert Severity="Severity.Info" Dense="true">請先填寫身高與體重，才能計算每日營養目標。</MudAlert>
+        }
+    </MudPaper>
+
+    <div class="d-flex align-center mb-4">
+        <div style="width:5px; height:24px; background-color:#43A047; margin-right:10px; border-radius:2px;"></div>
+        <MudText id="nutrition-targets" Typo="Typo.h6" Class="hsn-anchor" Style="color:#37474f; font-weight:bold;">個人營養目標與顯示</MudText>
+    </div>
+    <MudPaper Class="pa-4 rounded-lg mb-6" Elevation="1">
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">
+            警示只比較您在這裡明確儲存的目標，不代表醫療診斷或臨床建議。
+        </MudAlert>
+        <MudGrid Spacing="2">
+            <MudItem xs="6" sm="4"><MudNumericField T="decimal?" @bind-Value="_targets.Calories" Label="熱量上限 kcal" Min="@(0.001m)" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="6" sm="4"><MudNumericField T="decimal?" @bind-Value="_targets.Protein" Label="蛋白質下限 g" Min="@(0.001m)" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="6" sm="4"><MudNumericField T="decimal?" @bind-Value="_targets.Carbs" Label="碳水上限 g" Min="@(0.001m)" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="6" sm="4"><MudNumericField T="decimal?" @bind-Value="_targets.Fat" Label="脂肪上限 g" Min="@(0.001m)" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="6" sm="4"><MudNumericField T="decimal?" @bind-Value="_targets.Sodium" Label="鈉上限 mg" Min="@(0.001m)" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="6" sm="4"><MudNumericField T="decimal?" @bind-Value="_targets.Fiber" Label="纖維下限 g" Min="@(0.001m)" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="12" sm="6">
+                <MudSelect T="string" @bind-Value="_editExperienceMode" Label="顯示模式" Variant="Variant.Outlined">
+                    <MudSelectItem Value='@("standard")'>標準模式</MudSelectItem>
+                    <MudSelectItem Value='@("senior_friendly")'>高齡友善模式</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+        <div class="d-flex justify-end gap-2 mt-3 flex-wrap">
+            <MudButton Variant="Variant.Text" OnClick='@(() => Nav.NavigateTo("/health-records"))'>健康紀錄趨勢</MudButton>
+            <MudButton Variant="Variant.Text" OnClick='@(() => Nav.NavigateTo("/alerts"))'>營養警示</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Success" Disabled="@_isSavingTargets" OnClick="SaveTargetsAndModeAsync">
+                @(_isSavingTargets ? "儲存中..." : "儲存目標與顯示")
+            </MudButton>
+        </div>
+    </MudPaper>
+
+    <!-- 活動因子說明視窗 -->
+    <MudDialog @bind-Visible="_showActivityInfo" Options="_activityInfoOptions">
+        <TitleContent>
+            <div class="d-flex align-center">
+                <MudIcon Icon="@Icons.Material.Filled.DirectionsRun" Color="Color.Primary" Class="mr-2" />
+                <MudText Typo="Typo.h6">活動因子說明</MudText>
+            </div>
+        </TitleContent>
+        <DialogContent>
+            <MudText Typo="Typo.body2" Class="mb-3" Style="color:#757575;">
+                活動因子會乘上基礎代謝 (BEE) 來估算每日所需熱量 (TEE)，請依實際活動量選擇。
+            </MudText>
+            <MudList T="string" Dense="true">
+                @foreach (var def in NutritionPlan.ActivityFactorDefinitions)
+                {
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.FiberManualRecord" IconColor="Color.Primary" IconSize="Size.Small">
+                        <MudText Typo="Typo.subtitle2" Style="font-weight:bold;">@def.Label</MudText>
+                        <MudText Typo="Typo.body2" Style="color:#616161;">@def.Description</MudText>
+                    </MudListItem>
+                }
+            </MudList>
+        </DialogContent>
+        <DialogActions>
+            <MudButton Color="Color.Primary" OnClick="@(() => _showActivityInfo = false)">關閉</MudButton>
+        </DialogActions>
+    </MudDialog>
+
+</MudContainer>
+
+@code {
+    [CascadingParameter] public RequestAuthInfo? AuthInfo { get; set; }
+
+    private UserProfileDto _profile = new();
+    private List<ProfileMetricCard> _metrics = new();
+    private bool _isLoading = true;
+    private bool _isSavingMetric = false;
+    private bool _isSavingPlan = false;
+    private bool _showEditMetric = false;
+    [SupplyParameterFromQuery(Name = "editHealth")] public bool EditHealth { get; set; }
+    private bool _showEditPlan = false;
+    private bool _showActivityInfo = false;
+    private bool _isSavingTargets;
+    private NutritionTargetDto _targets = new();
+    private string _editExperienceMode = "standard";
+    private readonly DialogOptions _activityInfoOptions = new() { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseButton = true };
+
+    private void EnterEditPlan()
+    {
+        _editActivityFactor = _profile.ActivityFactor;
+        _editStressFactor = _profile.StressFactor;
+        _showEditPlan = true;
+    }
+
+    private void CancelEditPlan()
+    {
+        _editActivityFactor = _profile.ActivityFactor;
+        _editStressFactor = _profile.StressFactor;
+        _showEditPlan = false;
+    }
+    // 統一改用全站 Snackbar（右上角、6 秒後自動淡出）；規格集中於 Program.cs
+    private void ShowSaveMessage(string message, Severity severity)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+        Snackbar.Add(message, severity);
+    }
+
+    private int? _editHeight;
+    private decimal? _editWeight;
+    private string? _editGender;
+    private DateTime? _editBirthday;
+    private decimal? _editActivityFactor;
+    private decimal? _editStressFactor;
+    private int? _editSystolic;
+    private int? _editDiastolic;
+    private decimal? _editBloodGlucose;
+
+    /// <summary>把目前的 profile 值灌回編輯欄位。</summary>
+    private void SyncEditFieldsFromProfile()
+    {
+        _editHeight = _profile.Height.HasValue ? (int?)((int)_profile.Height.Value) : null;
+        _editWeight = _profile.Weight;
+        _editGender = _profile.Gender;
+        _editBirthday = _profile.Birthday;
+        _editActivityFactor = _profile.ActivityFactor;
+        _editStressFactor = _profile.StressFactor;
+        _editBloodGlucose = _profile.BloodGlucose;
+        _editExperienceMode = _profile.ExperienceMode is "senior_friendly" ? "senior_friendly" : "standard";
+        (_editSystolic, _editDiastolic) = SplitBloodPressure(_profile.BloodPressure);
+    }
+
+    private static (int?, int?) SplitBloodPressure(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return (null, null);
+        var parts = raw.Split('/');
+        int? sys = parts.Length > 0 && int.TryParse(parts[0].Trim(), out var s) ? s : null;
+        int? dia = parts.Length > 1 && int.TryParse(parts[1].Trim(), out var dd) ? dd : null;
+        return (sys, dia);
+    }
+
+    /// <summary>收縮壓與舒張壓都有值才組成 "120/80"，否則視為未填。</summary>
+    private string? ComposeBloodPressure() =>
+        _editSystolic.HasValue && _editDiastolic.HasValue
+            ? $"{_editSystolic.Value}/{_editDiastolic.Value}"
+            : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _showEditMetric = EditHealth;
+        var employeeId = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId ?? "";
+
+        var profileTask = string.IsNullOrEmpty(employeeId)
+            ? Task.FromResult<UserProfileDto?>(null)
+            : HsnService.GetUserProfileAsync(employeeId);
+        var targetsTask = HsnService.GetNutritionTargetsAsync();
+        await Task.WhenAll(profileTask, targetsTask);
+        _profile = profileTask.Result ?? new();
+        _targets = targetsTask.Result ?? new();
+
+        SyncEditFieldsFromProfile();
+
+        // 首次尚未設定時直接展開編輯，已設定時預設檢視（可按「編輯」進入）
+        _showEditPlan = !_profile.ActivityFactor.HasValue && !_profile.StressFactor.HasValue;
+
+        BuildMetrics();
+        _isLoading = false;
+    }
+
+    private async Task SaveTargetsAndModeAsync()
+    {
+        if (_isSavingTargets) return;
+        var employeeId = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId ?? "";
+        if (string.IsNullOrWhiteSpace(employeeId)) return;
+        var values = new[] { _targets.Calories, _targets.Protein, _targets.Carbs, _targets.Fat, _targets.Sodium, _targets.Fiber };
+        if (values.Any(value => value.HasValue && value.Value <= 0))
+        {
+            Snackbar.Add("營養目標必須留空或大於 0。", Severity.Warning);
+            return;
+        }
+        _isSavingTargets = true;
+        try
+        {
+            var targetTask = HsnService.SaveNutritionTargetsAsync(_targets);
+            var modeTask = HsnService.UpdateUserProfileAsync(
+                employeeId, _profile.Gender, _profile.Birthday, _editExperienceMode);
+            await Task.WhenAll(targetTask, modeTask);
+            if (targetTask.Result is null || !modeTask.Result)
+                Snackbar.Add("目標或顯示模式儲存失敗。", Severity.Warning);
+            else
+            {
+                _targets = targetTask.Result;
+                _profile.ExperienceMode = _editExperienceMode;
+                Snackbar.Add("已儲存營養目標與顯示模式；顯示模式會在重新載入頁面後套用。", Severity.Success);
+            }
+        }
+        finally { _isSavingTargets = false; }
+    }
+
+    private void BuildMetrics()
+    {
+        var bmi = _profile.BMI;
+        var bpRaw = _profile.BloodPressure ?? "";
+        var glucose = _profile.BloodGlucose;
+        var height = _profile.Height;
+        var weight = _profile.Weight;
+
+        _metrics = new List<ProfileMetricCard>
+        {
+            new("BMI 指數", bmi?.ToString("F1") ?? "--", "kg/m²"),
+            new("血壓 (收縮/舒張)", string.IsNullOrEmpty(bpRaw) ? "--" : bpRaw, "mmHg"),
+            new("空腹血糖", glucose?.ToString("F0") ?? "--", "mg/dL"),
+            new("身高", height?.ToString("F0") ?? "--", "cm"),
+            new("體重", weight?.ToString("F1") ?? "--", "kg"),
+        };
+    }
+
+    private static int? CalcAge(DateTime birthday)
+    {
+        var today = DateTime.Today;
+        var age = today.Year - birthday.Year;
+        if (birthday.Date > today.AddYears(-age)) age--;
+        return age >= 0 ? age : null;
+    }
+
+    private async Task SaveHealthMetric()
+    {
+        var userId = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId ?? "";
+        if (string.IsNullOrEmpty(userId)) return;
+
+        _isSavingMetric = true;
+        StateHasChanged();
+
+        // 生理數據寫進 HEALTH_METRICS（一次一整筆）；性別/生日寫進 USERS
+        var metricTask = HsnService.RecordHealthMetricAsync(
+            userId, _editHeight, _editWeight,
+            bloodGlucose: _editBloodGlucose,
+            bloodPressure: ComposeBloodPressure(),
+            activityFactor: _editActivityFactor ?? _profile.ActivityFactor,
+            stressFactor: _editStressFactor ?? _profile.StressFactor);
+        var userInfoTask = HsnService.UpdateUserProfileAsync(userId, _editGender, _editBirthday);
+
+        await Task.WhenAll(metricTask, userInfoTask);
+        var success = metricTask.Result && userInfoTask.Result;
+
+        ShowSaveMessage(success ? "個人資料已更新" : "儲存失敗，請稍後再試",
+                        success ? Severity.Success : Severity.Error);
+
+        if (success)
+        {
+            _profile = await HsnService.GetUserProfileAsync(userId) ?? _profile;
+            // user 明確輸入的值是最新意圖，需覆蓋後端讀回值（避免讀到舊筆 / round-trip 漏帶）
+            if (!string.IsNullOrEmpty(_editGender)) _profile.Gender = _editGender;
+            if (_editBirthday.HasValue) _profile.Birthday = _editBirthday;
+            if (_profile.Birthday.HasValue) _profile.Age = CalcAge(_profile.Birthday.Value);
+            SyncEditFieldsFromProfile();
+            BuildMetrics();
+            _showEditMetric = false;
+        }
+
+        _isSavingMetric = false;
+        StateHasChanged();
+    }
+
+    private async Task SaveNutritionPlan()
+    {
+        var userId = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId ?? "";
+        if (string.IsNullOrEmpty(userId)) return;
+
+        // 未選任何因子就不送：否則後端會新增一筆全 null 的 HealthMetric，覆蓋掉前一筆有值的紀錄
+        if (!_editActivityFactor.HasValue && !_editStressFactor.HasValue)
+        {
+            ShowSaveMessage("請至少選擇一個活動或壓力因子", Severity.Warning);
+            return;
+        }
+
+        _isSavingPlan = true;
+        StateHasChanged();
+
+        // 因子寫入新的 HealthMetric 紀錄；其餘生理數據沿用現有值，
+        // 否則新的一筆會是 null，profile 讀最新一筆時血壓血糖等會看起來被清空。
+        var heightToSend = _editHeight ?? (_profile.Height.HasValue ? (int?)((int)_profile.Height.Value) : null);
+        var weightToSend = _editWeight ?? _profile.Weight;
+
+        var success = await HsnService.RecordHealthMetricAsync(
+            userId, heightToSend, weightToSend,
+            bloodGlucose: _editBloodGlucose ?? _profile.BloodGlucose,
+            bloodPressure: ComposeBloodPressure() ?? _profile.BloodPressure,
+            activityFactor: _editActivityFactor,
+            stressFactor: _editStressFactor);
+
+        ShowSaveMessage(success ? "活動 / 壓力因子已更新" : "儲存失敗，請稍後再試",
+                        success ? Severity.Success : Severity.Error);
+
+        if (success)
+        {
+            _profile = await HsnService.GetUserProfileAsync(userId) ?? _profile;
+            // user 明確選定的值是最新意圖，需覆蓋後端讀回值（避免讀到同日舊筆 / round-trip 漏帶）
+            if (_editActivityFactor.HasValue) _profile.ActivityFactor = _editActivityFactor;
+            if (_editStressFactor.HasValue) _profile.StressFactor = _editStressFactor;
+            _showEditPlan = false;
+            SyncEditFieldsFromProfile();
+            BuildMetrics();
+        }
+
+        _isSavingPlan = false;
+        StateHasChanged();
+    }
+}

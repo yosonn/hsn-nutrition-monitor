@@ -1,0 +1,46 @@
+@using HSN.FoodSafety
+
+@if (Items.Count > 0)
+{
+    <div class="hsn-food-conflict-list">
+        <AiHealthNotice />
+        @foreach (var alert in Items)
+        {
+            <article class="@($"hsn-food-conflict hsn-conflict-level-{alert.Severity}")">
+                <div class="hsn-conflict-title">
+                    <span class="hsn-conflict-badge">@FoodSafetyMatcher.SeverityLabel(alert.Severity)</span>
+                    <strong>@TaiwanFoodDisplay.Text(alert.Food) × @alert.Subject</strong>
+                    <span class="hsn-muted">@FoodSafetyMatcher.KindLabel(alert.Kind)</span>
+                </div>
+                @if (ShowMeal && alert.RecordTime is { } time)
+                {
+                    <p class="hsn-muted">
+                        @time.ToString("HH:mm") · @alert.MealType · @TaiwanFoodDisplay.Text(alert.MealName ?? "飲食紀錄")
+                        @if (alert.LogId is { } id)
+                        {
+                            <a href="@($"/meal/{id}/{time:yyyy-MM-dd}")">查看該筆日誌</a>
+                        }
+                    </p>
+                }
+                <p><strong>@TaiwanFoodDisplay.Text(alert.Advice)</strong></p>
+                <p>@TaiwanFoodDisplay.Text(alert.Impact)</p>
+                @if (FoodSafetyMatcher.IsSourceLink(alert.SourceUrl))
+                {
+                    if (alert.SourceUrl.StartsWith('/'))
+                    {
+                        <a href="@alert.SourceUrl">@alert.SourceTitle</a>
+                    }
+                    else
+                    {
+                        <a href="@alert.SourceUrl" target="_blank" rel="noopener noreferrer">@alert.SourceTitle</a>
+                    }
+                }
+            </article>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<FoodConflict> Items { get; set; } = [];
+    [Parameter] public bool ShowMeal { get; set; }
+}

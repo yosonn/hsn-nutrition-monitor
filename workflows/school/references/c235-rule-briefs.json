@@ -1,0 +1,1114 @@
+[
+  {
+    "title": "仿單｜Alendronate 與咖啡、果汁與服藥飲品",
+    "document_name": "仿單｜Alendronate 與咖啡、果汁與服藥飲品",
+    "content": "仿單｜Alendronate 與咖啡、果汁與服藥飲品。配服 Alendronate 口服錠時，咖啡、柳橙汁及礦泉水等飲品可能降低藥物吸收。FOSAMAX 仿單指定以白開水配服，距當天第一次吃東西或喝其他飲料至少 30 分鐘。 出處 FOSAMAX §2.6、§12.3 及 §17 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=14e931fd-2c5f-4d90-b7db-5980706f4a56",
+    "sha256": "25ea090132c9003cf828485464bb1ec4f2ae886b2b8a3573aacf6a4196c07fa3",
+    "rule_id": "med-alendronate-drinks",
+    "ingredient": "Alendronate",
+    "display": "阿侖膦酸（Alendronate）",
+    "food_key": "alendronate-drinks",
+    "food_name": "咖啡、果汁等飲品",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=14e931fd-2c5f-4d90-b7db-5980706f4a56",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=14e931fd-2c5f-4d90-b7db-5980706f4a56",
+    "kind": "label",
+    "section": "FOSAMAX §2.6、§12.3 及 §17",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Amiodarone 與葡萄柚",
+    "document_name": "仿單｜Amiodarone 與葡萄柚",
+    "content": "仿單｜Amiodarone 與葡萄柚。葡萄柚汁可能使口服 Amiodarone 的血中濃度上升，增加副作用風險。英國劍橋大學醫院也提醒，服藥期間應避免食用葡萄柚及飲用葡萄柚汁。 出處 Pacerone 口服錠，PRECAUTIONS / Drug Interactions、Medication Guide 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2eceb4d5-0c47-49c3-8263-46f689388efe",
+    "sha256": "e87c544862e1c64b612535180c22debb51fa52fa5aa789f7e893f8bd419e4f99",
+    "rule_id": "med-amiodarone-grapefruit",
+    "ingredient": "Amiodarone",
+    "display": "胺碘酮（Amiodarone）",
+    "food_key": "grapefruit",
+    "food_name": "葡萄柚及葡萄柚汁",
+    "sql_url": "https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2eceb4d5-0c47-49c3-8263-46f689388efe",
+    "kind": "label",
+    "section": "Pacerone 口服錠，PRECAUTIONS / Drug Interactions、Medication Guide",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix",
+        "section": "FDA 受葡萄柚影響的藥物範例，心律不整藥物"
+      },
+      {
+        "url": "https://www.cuh.nhs.uk/patient-information/amiodarone/",
+        "section": "Cambridge University Hospitals，Does anything affect amiodarone?（葡萄柚及其果汁）"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "衛教｜Amiodarone 與文旦柚子",
+    "document_name": "衛教｜Amiodarone 與文旦柚子",
+    "content": "衛教｜Amiodarone 與文旦柚子。食藥署提醒，服用 Amiodarone 期間食用柚子可能使藥物代謝變慢，增加心跳過慢或血壓過低等副作用風險。柚子的影響程度未必和葡萄柚汁相同。 出處 食藥署《藥物食品安全週報》第 886 期第 1 至 2 頁，心律不整藥 補充資料 https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111 來源 https://www.fda.gov.tw/TC/includes/GetFile.ashx?id=f637979712951977872#page=1",
+    "sha256": "3207d74aecc62c502fad04f06b269ed111fa71becde7c670a754203a79102c5b",
+    "rule_id": "med-amiodarone-pomelo",
+    "ingredient": "Amiodarone",
+    "display": "胺碘酮（Amiodarone）",
+    "food_key": "pomelo",
+    "food_name": "文旦／柚子",
+    "sql_url": "https://www.fda.gov.tw/Tc/PublishOtherEpaperContent.aspx?id=1475&r=666190815&tid=4471",
+    "url": "https://www.fda.gov.tw/TC/includes/GetFile.ashx?id=f637979712951977872#page=1",
+    "kind": "guidance",
+    "section": "食藥署《藥物食品安全週報》第 886 期第 1 至 2 頁，心律不整藥",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111",
+        "section": "食藥署附表，抗心律不整藥 Amiodarone"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2eceb4d5-0c47-49c3-8263-46f689388efe",
+        "section": "Pacerone 口服錠，PRECAUTIONS / Drug Interactions（葡萄柚汁）"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Amlodipine 與葡萄柚",
+    "document_name": "仿單｜Amlodipine 與葡萄柚",
+    "content": "仿單｜Amlodipine 與葡萄柚。臺灣脈優錠仿單指出，部分人服用 Amlodipine 時，葡萄柚或葡萄柚汁會讓身體吸收到更多藥物，降血壓的效果可能增強。仿單不建議併用。 出處 臺灣脈優錠 5 毫克（衛署藥輸字第 021571 號）2025-03-06 版，第 7 節交互作用，第 4 頁 來源 https://www.csh.org.tw/into/pharm/DESC/NORV.pdf",
+    "sha256": "d7651da8dcaee1f6c23c2a1c518ce24932d2c36305228385f891a1d73533a048",
+    "rule_id": "med-amlodipine-grapefruit",
+    "ingredient": "Amlodipine",
+    "display": "胺氯地平（Amlodipine）",
+    "food_key": "grapefruit",
+    "food_name": "葡萄柚及葡萄柚汁",
+    "sql_url": "https://www.csh.org.tw/into/pharm/DESC/NORV.pdf",
+    "url": "https://www.csh.org.tw/into/pharm/DESC/NORV.pdf",
+    "kind": "label",
+    "section": "臺灣脈優錠 5 毫克（衛署藥輸字第 021571 號）2025-03-06 版，第 7 節交互作用，第 4 頁",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/TC/includes/GetFile.ashx?id=f637979712951977872#page=1",
+        "section": "第 886 期，降血壓藥 Amlodipine 及葡萄柚併用提醒"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "衛教｜Atorvastatin 與文旦柚子",
+    "document_name": "衛教｜Atorvastatin 與文旦柚子",
+    "content": "衛教｜Atorvastatin 與文旦柚子。服用 Atorvastatin 期間食用柚子（文旦），可能增加肌肉痠痛、無力的風險，嚴重時可能導致橫紋肌溶解。仿單中大量葡萄柚汁的攝取量不能直接換算成文旦份量。 出處 新竹臺大分院藥劑部 115 年 9 月，柚子（文旦）與常見藥物風險表，降血脂藥 補充資料 https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111 來源 https://www.hch.gov.tw/?aid=626&iid=1749&page_name=detail&pid=81",
+    "sha256": "bf97425e77b08fe21f98f31a457279214b420280eb237283d7f2ab32e7abcd18",
+    "rule_id": "med-atorvastatin-pomelo",
+    "ingredient": "Atorvastatin",
+    "display": "阿托伐他汀（Atorvastatin）",
+    "food_key": "pomelo",
+    "food_name": "文旦／柚子",
+    "sql_url": "https://www.fda.gov.tw/Tc/PublishOtherEpaperContent.aspx?id=1475&r=666190815&tid=4471",
+    "url": "https://www.hch.gov.tw/?aid=626&iid=1749&page_name=detail&pid=81",
+    "kind": "guidance",
+    "section": "新竹臺大分院藥劑部 115 年 9 月，柚子（文旦）與常見藥物風險表，降血脂藥",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111",
+        "section": "食藥署附表，降血脂藥 Atorvastatin"
+      },
+      {
+        "url": "https://www.fda.gov.tw/TC/includes/GetFile.ashx?id=f637979712951977872#page=1",
+        "section": "第 886 期，降血脂藥及柚子"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65",
+        "section": "LIPITOR §7.1 Grapefruit Juice（大量葡萄柚汁）"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Buspirone 與葡萄柚",
+    "document_name": "仿單｜Buspirone 與葡萄柚",
+    "content": "仿單｜Buspirone 與葡萄柚。大量飲用葡萄柚汁可能使 Buspirone 的血中濃度明顯升高。美國 MedlinePlus 也提醒，服藥期間應避免大量食用葡萄柚或飲用大量葡萄柚汁。 出處 Buspirone 口服錠，Drug Interactions / Grapefruit Juice、Information for Patients 第 9 點 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18e90d65-4a3a-864e-e063-6294a90ae99d",
+    "sha256": "76495e5af3b4ffdc79a2fc8e3c991bb89a5de1392e53141c2c0681deeaef2290",
+    "rule_id": "med-buspirone-grapefruit",
+    "ingredient": "Buspirone",
+    "display": "丁螺環酮（Buspirone）",
+    "food_key": "grapefruit",
+    "food_name": "葡萄柚及葡萄柚汁",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18e90d65-4a3a-864e-e063-6294a90ae99d",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18e90d65-4a3a-864e-e063-6294a90ae99d",
+    "kind": "label",
+    "section": "Buspirone 口服錠，Drug Interactions / Grapefruit Juice、Information for Patients 第 9 點",
+    "secondary": [
+      {
+        "url": "https://www.medlineplus.gov/druginfo/meds/a688005.html",
+        "section": "Buspirone，What special dietary instructions should I follow?（大量葡萄柚及其果汁）"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "衛教｜Buspirone 與文旦柚子",
+    "document_name": "衛教｜Buspirone 與文旦柚子",
+    "content": "衛教｜Buspirone 與文旦柚子。新竹臺大分院藥劑部指出，服用 Buspirone 期間食用柚子可能增加頭暈、嗜睡的風險。口服錠仿單提到大量葡萄柚汁，沒有提供一般柚子的等效份量。 出處 新竹臺大分院藥劑部 109 年 9 月〈中秋吃柚，藥物交互作用知多少〉第 2 段 補充資料 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18e90d65-4a3a-864e-e063-6294a90ae99d 來源 https://www.hch.gov.tw/?aid=626&iid=1063&page_name=detail&pid=81",
+    "sha256": "408d1fddac2cc2b5bd38e7179549750a47099540808850dca105b9d12f58a58b",
+    "rule_id": "med-buspirone-pomelo",
+    "ingredient": "Buspirone",
+    "display": "丁螺環酮（Buspirone）",
+    "food_key": "pomelo",
+    "food_name": "文旦／柚子",
+    "sql_url": "https://www.fda.gov.tw/Tc/PublishOtherEpaperContent.aspx?id=1475&r=666190815&tid=4471",
+    "url": "https://www.hch.gov.tw/?aid=626&iid=1063&page_name=detail&pid=81",
+    "kind": "guidance",
+    "section": "新竹臺大分院藥劑部 109 年 9 月〈中秋吃柚，藥物交互作用知多少〉第 2 段",
+    "secondary": [
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18e90d65-4a3a-864e-e063-6294a90ae99d",
+        "section": "Drug Interactions / Grapefruit Juice（大量葡萄柚汁）"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Candesartan 與含鉀代鹽",
+    "document_name": "仿單｜Candesartan 與含鉀代鹽",
+    "content": "仿單｜Candesartan 與含鉀代鹽。Candesartan 與含鉀代鹽一起使用可能造成高血鉀。用氯化鉀取代部分食鹽的低鈉鹽，也屬於含鉀代鹽。 出處 ATACAND §7.1 Agents Increasing Serum Potassium 來源 https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=94a59260-d2b6-464a-b5b9-bbc599e57e10&type=display",
+    "sha256": "1b534ba8ccf8c23b5331e0a0da5a0deff73875cd189d88790abb10abaaf108ba",
+    "rule_id": "med-candesartan-ksalt",
+    "ingredient": "Candesartan",
+    "display": "坎地沙坦（Candesartan）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=94a59260-d2b6-464a-b5b9-bbc599e57e10&type=display",
+    "url": "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=94a59260-d2b6-464a-b5b9-bbc599e57e10&type=display",
+    "kind": "label",
+    "section": "ATACAND §7.1 Agents Increasing Serum Potassium",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/TC/newsContent.aspx?cid=5049&id=28116",
+        "section": "臺灣食藥署低鈉鹽衛教第 1 至 3 點，說明氯化鉀與高血鉀的風險（通則）"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Captopril 與含鉀代鹽",
+    "document_name": "仿單｜Captopril 與含鉀代鹽",
+    "content": "仿單｜Captopril 與含鉀代鹽。使用 Captopril 時，含鉀代鹽可能升高血鉀。腎功能不佳或有糖尿病的人發生高血鉀的風險較高。 出處 Captopril 口服錠，PRECAUTIONS / Hyperkalemia、Drug Interactions / Agents Increasing Serum Potassium 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b789f16-b291-4012-be39-af3beec3ff9a",
+    "sha256": "c7fd97f749a02572cc123d05d7159274e24ac834d56cbf9a28faa712cfe03dda",
+    "rule_id": "med-captopril-ksalt",
+    "ingredient": "Captopril",
+    "display": "卡托普利（Captopril）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b789f16-b291-4012-be39-af3beec3ff9a",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b789f16-b291-4012-be39-af3beec3ff9a",
+    "kind": "label",
+    "section": "Captopril 口服錠，PRECAUTIONS / Hyperkalemia、Drug Interactions / Agents Increasing Serum Potassium",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/TC/newsContent.aspx?cid=5049&id=28116",
+        "section": "臺灣食藥署低鈉鹽衛教第 1 至 3 點，說明氯化鉀與高血鉀的風險（通則）"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Cetirizine 與酒精",
+    "document_name": "仿單｜Cetirizine 與酒精",
+    "content": "仿單｜Cetirizine 與酒精。Cetirizine 可能引起嗜睡，喝含酒精飲品可能讓睡意更明顯。ZYRTEC ALLERGY 標示提醒使用期間避免飲酒。 出處 ZYRTEC ALLERGY，Drug Facts / Warnings / When using this product 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c1ecee3-c2c1-25a2-e063-6294a90aad54",
+    "sha256": "88dc7464734c534977a4f48e3de840d02279272b864d2b348c07f6a990a7c8c2",
+    "rule_id": "med-cetirizine-alcohol",
+    "ingredient": "Cetirizine",
+    "display": "西替利嗪（Cetirizine）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c1ecee3-c2c1-25a2-e063-6294a90aad54",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c1ecee3-c2c1-25a2-e063-6294a90aad54",
+    "kind": "label",
+    "section": "ZYRTEC ALLERGY，Drug Facts / Warnings / When using this product",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Colchicine 與葡萄柚",
+    "document_name": "仿單｜Colchicine 與葡萄柚",
+    "content": "仿單｜Colchicine 與葡萄柚。COLCRYS 仿單提醒，服用 Colchicine 期間吃葡萄柚或喝葡萄柚汁可能增加嚴重副作用的風險，應避免併用。 出處 COLCRYS §17.4 Drug and Food Interactions、Medication Guide 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6adc880-5499-4691-93f3-27c87902d5fc",
+    "sha256": "dd26825a03607714defa63e687a0bff1d5a3208c83029ad0593876a14941fe03",
+    "rule_id": "med-colchicine-grapefruit",
+    "ingredient": "Colchicine",
+    "display": "秋水仙素（Colchicine）",
+    "food_key": "grapefruit",
+    "food_name": "葡萄柚及葡萄柚汁",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6adc880-5499-4691-93f3-27c87902d5fc",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6adc880-5499-4691-93f3-27c87902d5fc",
+    "kind": "label",
+    "section": "COLCRYS §17.4 Drug and Food Interactions、Medication Guide",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Cyclosporine 與葡萄柚",
+    "document_name": "仿單｜Cyclosporine 與葡萄柚",
+    "content": "仿單｜Cyclosporine 與葡萄柚。葡萄柚及葡萄柚汁會影響 Cyclosporine 的代謝，使血中藥物濃度升高。NEORAL 仿單提醒應避免併用。 出處 NEORAL，Drug Interactions / Grapefruit Juice、Information for Patients 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94461af3-11f1-4670-95d4-2965b9538ae3",
+    "sha256": "3d41564e17b7e292d0dadb1c4d2e28aaebd590c00e22774ef580e2ae28d10329",
+    "rule_id": "med-cyclosporine-grapefruit",
+    "ingredient": "Cyclosporine",
+    "display": "環孢靈（Cyclosporine）",
+    "food_key": "grapefruit",
+    "food_name": "葡萄柚及葡萄柚汁",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94461af3-11f1-4670-95d4-2965b9538ae3",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94461af3-11f1-4670-95d4-2965b9538ae3",
+    "kind": "label",
+    "section": "NEORAL，Drug Interactions / Grapefruit Juice、Information for Patients",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "衛教｜Cyclosporine 與文旦柚子",
+    "document_name": "衛教｜Cyclosporine 與文旦柚子",
+    "content": "衛教｜Cyclosporine 與文旦柚子。服用 Cyclosporine 期間食用柚子，可能使血中藥物濃度升高，增加副作用風險。健康成人的研究也發現，柚子果肉可能增加身體吸收的藥量。 出處 臺北榮總第 436 期，柚子交互作用第 4 項免疫抑制劑 補充資料 https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111 來源 https://www.vghtpe.gov.tw/vghtpe/files/PDF/tpvghb/436-1090924.pdf#page=28",
+    "sha256": "523b9a31eba57722492b263cbad8cee833dd025dd1185027fbfb03a75f431f25",
+    "rule_id": "med-cyclosporine-pomelo",
+    "ingredient": "Cyclosporine",
+    "display": "環孢靈（Cyclosporine）",
+    "food_key": "pomelo",
+    "food_name": "文旦／柚子",
+    "sql_url": "https://www.fda.gov.tw/Tc/PublishOtherEpaperContent.aspx?id=1475&r=666190815&tid=4471",
+    "url": "https://www.vghtpe.gov.tw/vghtpe/files/PDF/tpvghb/436-1090924.pdf#page=28",
+    "kind": "guidance",
+    "section": "臺北榮總第 436 期，柚子交互作用第 4 項免疫抑制劑",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111",
+        "section": "食藥署附表，免疫抑制劑 Cyclosporin"
+      },
+      {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25408261/",
+        "section": "PMID 25408261，摘要，健康男性單劑量交叉研究（柚子果肉）"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94461af3-11f1-4670-95d4-2965b9538ae3",
+        "section": "NEORAL，Drug Interactions / Grapefruit Juice（葡萄柚及其果汁）"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Dapagliflozin 與酒精飲品",
+    "document_name": "仿單｜Dapagliflozin 與酒精飲品",
+    "content": "仿單｜Dapagliflozin 與酒精飲品。使用 Dapagliflozin 期間，過量飲酒可能誘發酮酸中毒。單張照片中的含酒精飲品無法反映實際飲酒量。 出處 FARXIGA §5.1，酮酸中毒的誘發因素，另見 §17 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ef9e9c8c-5460-4193-952a-0c249dd071bd",
+    "sha256": "ad7a55e9519a9a068cf45ae55aa48b4e91015b1984a0f27055c0c8827e278b93",
+    "rule_id": "med-dapagliflozin-alcohol",
+    "ingredient": "Dapagliflozin",
+    "display": "達格列淨（Dapagliflozin）",
+    "food_key": "alcohol-drinks",
+    "food_name": "酒精飲品",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ef9e9c8c-5460-4193-952a-0c249dd071bd",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ef9e9c8c-5460-4193-952a-0c249dd071bd",
+    "kind": "label",
+    "section": "FARXIGA §5.1，酮酸中毒的誘發因素，另見 §17",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Diltiazem 與葡萄柚汁",
+    "document_name": "仿單｜Diltiazem 與葡萄柚汁",
+    "content": "仿單｜Diltiazem 與葡萄柚汁。飲用葡萄柚汁可能讓體內的 Diltiazem 濃度升高，藥效也可能增強。CARDIZEM CD 仿單提醒，懷疑有交互作用時應避免飲用葡萄柚汁。 出處 紐西蘭 Medsafe，CARDIZEM CD §4.5 Grapefruit Juice，第 12 頁 來源 https://www.medsafe.govt.nz/profs/Datasheet/c/CardizemCDcap.pdf#page=12",
+    "sha256": "8bdbcf59ddfcd8fd937c2d4e60e2438984f63bcfa90a90975f702b50b4981ad6",
+    "rule_id": "med-diltiazem-grapefruitjuice",
+    "ingredient": "Diltiazem",
+    "display": "地爾硫卓（Diltiazem）",
+    "food_key": "grapefruitjuice",
+    "food_name": "葡萄柚汁",
+    "sql_url": "https://www.medsafe.govt.nz/profs/Datasheet/c/CardizemCDcap.pdf#page=12",
+    "url": "https://www.medsafe.govt.nz/profs/Datasheet/c/CardizemCDcap.pdf#page=12",
+    "kind": "label",
+    "section": "紐西蘭 Medsafe，CARDIZEM CD §4.5 Grapefruit Juice，第 12 頁",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Empagliflozin 與酒精飲品",
+    "document_name": "仿單｜Empagliflozin 與酒精飲品",
+    "content": "仿單｜Empagliflozin 與酒精飲品。使用 Empagliflozin 期間，過量飲酒可能誘發酮酸中毒。單張照片中的含酒精飲品無法反映實際飲酒量。 出處 JARDIANCE §5.1，酮酸中毒的誘發因素，另見 §17 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=942a82a4-cbbd-4e44-9965-8d03f767912b",
+    "sha256": "69d01ad718863ab3209851951c69ac98cb7cc64e4b2a4213ecbc295cfcce5901",
+    "rule_id": "med-empagliflozin-alcohol",
+    "ingredient": "Empagliflozin",
+    "display": "恩格列淨（Empagliflozin）",
+    "food_key": "alcohol-drinks",
+    "food_name": "酒精飲品",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=942a82a4-cbbd-4e44-9965-8d03f767912b",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=942a82a4-cbbd-4e44-9965-8d03f767912b",
+    "kind": "label",
+    "section": "JARDIANCE §5.1，酮酸中毒的誘發因素，另見 §17",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Enalapril 與含鉀代鹽",
+    "document_name": "仿單｜Enalapril 與含鉀代鹽",
+    "content": "仿單｜Enalapril 與含鉀代鹽。Enalapril 與含鉀代鹽一起使用可能明顯升高血鉀，腎功能不佳或有糖尿病的人尤其需要注意。 出處 VASOTEC，PRECAUTIONS / Hyperkalemia、Drug Interactions / Agents Increasing Serum Potassium 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39631f1f-5d19-43c1-b504-bf56d991ed97",
+    "sha256": "ac4a882c74b5743778130c4633679af9781c738abd6658056d2fef760ab6818f",
+    "rule_id": "med-enalapril-ksalt",
+    "ingredient": "Enalapril",
+    "display": "依那普利（Enalapril）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39631f1f-5d19-43c1-b504-bf56d991ed97",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39631f1f-5d19-43c1-b504-bf56d991ed97",
+    "kind": "label",
+    "section": "VASOTEC，PRECAUTIONS / Hyperkalemia、Drug Interactions / Agents Increasing Serum Potassium",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/TC/newsContent.aspx?cid=5049&id=28116",
+        "section": "臺灣食藥署低鈉鹽衛教第 1 至 3 點，說明氯化鉀與高血鉀的風險（通則）"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Eplerenone 與含鉀代鹽",
+    "document_name": "仿單｜Eplerenone 與含鉀代鹽",
+    "content": "仿單｜Eplerenone 與含鉀代鹽。Eplerenone 可能造成高血鉀，含鉀代鹽也會增加鉀的攝取量。INSPRA 仿單提醒，使用含鉀代鹽前應先詢問開藥醫師。 出處 INSPRA §5.1 Hyperkalemia、§17 Patient Counseling Information 來源 https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=1a52bedc-8e2c-4116-a296-a87770676b4a&type=display",
+    "sha256": "737815d00a0b28d737720f9c420998955e9691745eac1ad17b5e2f6e50be5f63",
+    "rule_id": "med-eplerenone-ksalt",
+    "ingredient": "Eplerenone",
+    "display": "依普利酮（Eplerenone）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=1a52bedc-8e2c-4116-a296-a87770676b4a&type=display",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=1a52bedc-8e2c-4116-a296-a87770676b4a&type=display",
+    "kind": "label",
+    "section": "INSPRA §5.1 Hyperkalemia、§17 Patient Counseling Information",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/TC/newsContent.aspx?cid=5049&id=28116",
+        "section": "臺灣食藥署低鈉鹽衛教第 1 至 3 點，說明氯化鉀與高血鉀的風險（通則）"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Escitalopram 與酒精",
+    "document_name": "仿單｜Escitalopram 與酒精",
+    "content": "仿單｜Escitalopram 與酒精。Escitalopram（Lexapro）可能引起嗜睡，或使思考和反應變慢。病人用藥說明提醒，服藥期間應避免飲酒及含酒精飲品。 出處 Lexapro Medication Guide，What should I avoid while taking Lexapro? 來源 https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=e2fc3b79-3424-43e3-99c7-7ac5017b0b70",
+    "sha256": "7aa0845f4b17ac5ce69af2fc85f50a9f490dc3b9a84b01ea98e49c134a8a4dda",
+    "rule_id": "med-escitalopram-alcohol",
+    "ingredient": "Escitalopram",
+    "display": "艾司西酞普蘭（Escitalopram）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=e2fc3b79-3424-43e3-99c7-7ac5017b0b70",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=e2fc3b79-3424-43e3-99c7-7ac5017b0b70",
+    "kind": "label",
+    "section": "Lexapro Medication Guide，What should I avoid while taking Lexapro?",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Felodipine 與葡萄柚",
+    "document_name": "仿單｜Felodipine 與葡萄柚",
+    "content": "仿單｜Felodipine 與葡萄柚。葡萄柚汁會增加 Felodipine 緩釋錠的藥物暴露量，可能使血壓降得更低、心跳加快。英國 NHS 也提醒服藥期間避免食用葡萄柚或飲用葡萄柚汁。 出處 Felodipine 緩釋錠，Precautions／Drug Interactions／CYP3A4 Inhibitors、Grapefruit Juice 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45e3094c-7755-48c2-be65-c0377f18a400",
+    "sha256": "04416294114d4babdfedd62fca33bb1fd986abdc203f3f8885e5a4b8742cf7ad",
+    "rule_id": "med-felodipine-grapefruit",
+    "ingredient": "Felodipine",
+    "display": "非洛地平（Felodipine）",
+    "food_key": "grapefruit",
+    "food_name": "葡萄柚及葡萄柚汁",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45e3094c-7755-48c2-be65-c0377f18a400",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45e3094c-7755-48c2-be65-c0377f18a400",
+    "kind": "label",
+    "section": "Felodipine 緩釋錠，Precautions／Drug Interactions／CYP3A4 Inhibitors、Grapefruit Juice",
+    "secondary": [
+      {
+        "url": "https://www.nhs.uk/medicines/felodipine/",
+        "section": "Food, drink and alcohol with felodipine，含葡萄柚果肉及果汁"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "衛教｜Felodipine 與文旦柚子",
+    "document_name": "衛教｜Felodipine 與文旦柚子",
+    "content": "衛教｜Felodipine 與文旦柚子。食藥署把 Felodipine 列為可能與柚子（文旦）及葡萄柚產生交互作用的降血壓藥，合併食用可能增加低血壓、心跳加快的風險。緩釋錠仿單的藥物濃度研究針對葡萄柚汁，無法據此推算文旦的影響程度。 出處 臺灣食藥署〈中秋吃柚，小心藥物交互作用〉及附表「降血壓藥」 補充資料 https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f636694553407691459 來源 https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111",
+    "sha256": "8445db637a2c861b871bce75e1cb7016760a38832319f4f92a485ec7115b11f2",
+    "rule_id": "med-felodipine-pomelo",
+    "ingredient": "Felodipine",
+    "display": "非洛地平（Felodipine）",
+    "food_key": "pomelo",
+    "food_name": "文旦／柚子",
+    "sql_url": "https://www.fda.gov.tw/Tc/PublishOtherEpaperContent.aspx?id=1475&r=666190815&tid=4471",
+    "url": "https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111",
+    "kind": "guidance",
+    "section": "臺灣食藥署〈中秋吃柚，小心藥物交互作用〉及附表「降血壓藥」",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f636694553407691459",
+        "section": "食藥署〈常見容易與柚子、葡萄柚產生交互作用的藥物〉附表第 1 列「降血壓藥」"
+      },
+      {
+        "url": "https://www.hch.gov.tw/?aid=626&iid=1063&page_name=detail&pid=81",
+        "section": "新竹臺大分院藥劑部〈中秋吃柚，藥物交互作用知多少〉第 2 段，降血壓藥"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45e3094c-7755-48c2-be65-c0377f18a400",
+        "section": "Felodipine 緩釋錠，Drug Interactions／Grapefruit Juice，僅葡萄柚汁"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Fluoxetine 與酒精",
+    "document_name": "仿單｜Fluoxetine 與酒精",
+    "content": "仿單｜Fluoxetine 與酒精。Fluoxetine（Prozac）可能造成嗜睡，或影響判斷與反應速度。病人用藥說明提醒，服藥期間應避免飲酒及含酒精飲品。 出處 Prozac Medication Guide，What should I avoid while taking PROZAC? 來源 https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=c88f33ed-6dfb-4c5e-bc01-d8e36dd97299",
+    "sha256": "27ba9d172e8acc1a1f71d17023a51054ac6daf2a6f040693356c60c08d1f5662",
+    "rule_id": "med-fluoxetine-alcohol",
+    "ingredient": "Fluoxetine",
+    "display": "氟西汀（Fluoxetine）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=c88f33ed-6dfb-4c5e-bc01-d8e36dd97299",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=c88f33ed-6dfb-4c5e-bc01-d8e36dd97299",
+    "kind": "label",
+    "section": "Prozac Medication Guide，What should I avoid while taking PROZAC?",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Furosemide 與酒精飲品",
+    "document_name": "仿單｜Furosemide 與酒精飲品",
+    "content": "仿單｜Furosemide 與酒精飲品。Furosemide（Lasix）可能造成姿勢性低血壓。飲酒或喝含酒精飲品可能加重這種情形，起身時較容易頭暈。 出處 Lasix，Adverse Reactions／Cardiovascular Reaction 第 1 項 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c9b4d8f-0770-482d-a9e6-9c616a440b1a",
+    "sha256": "25846225bc7caf01b829f676f0250a5233586e8f44903bbe2f9ffb2766906d51",
+    "rule_id": "med-furosemide-alcohol",
+    "ingredient": "Furosemide",
+    "display": "呋塞米（Furosemide）",
+    "food_key": "alcohol-drinks",
+    "food_name": "酒精飲品",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c9b4d8f-0770-482d-a9e6-9c616a440b1a",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c9b4d8f-0770-482d-a9e6-9c616a440b1a",
+    "kind": "label",
+    "section": "Lasix，Adverse Reactions／Cardiovascular Reaction 第 1 項",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Gliclazide 與酒精",
+    "document_name": "仿單｜Gliclazide 與酒精",
+    "content": "仿單｜Gliclazide 與酒精。Gliclazide（Diamicron MR 30 mg）用藥期間飲酒可能使血糖變化難以預測，尤其在漏餐又飲酒時更容易發生低血糖。病人用藥說明不建議飲用含酒精飲品。 出處 愛爾蘭 HPRA，Diamicron MR 30 mg 病人用藥說明第 2 節，低血糖風險及 With food, drink and alcohol（第 2 至 3 頁） 來源 https://assets.hpra.ie/products/Human/18533/675708ea-53af-4d43-9043-db58198d29e2.pdf#page=3",
+    "sha256": "74ec7c95f0dfc8ce227acd48833ff2ff4b0227b0e9dbdfe6ddaeacc04e020246",
+    "rule_id": "med-gliclazide-alcohol",
+    "ingredient": "Gliclazide",
+    "display": "格列齊特（Gliclazide）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://www.hpra.ie/img/uploaded/swedocuments/675708ea-53af-4d43-9043-db58198d29e2.pdf#page=3",
+    "url": "https://assets.hpra.ie/products/Human/18533/675708ea-53af-4d43-9043-db58198d29e2.pdf#page=3",
+    "kind": "label",
+    "section": "愛爾蘭 HPRA，Diamicron MR 30 mg 病人用藥說明第 2 節，低血糖風險及 With food, drink and alcohol（第 2 至 3 頁）",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Glimepiride 與酒精",
+    "document_name": "仿單｜Glimepiride 與酒精",
+    "content": "仿單｜Glimepiride 與酒精。Glimepiride 與酒精併用時，無論短期或長期飲酒，都可能使降血糖作用增強或減弱，變化難以預測。飲酒也會增加低血糖的風險。 出處 Glimepiride，第 5.1 節 Hypoglycemia 及第 7.1 節 Drugs Affecting Glucose Metabolism 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ff0de99-272e-4e68-9caf-69f3f146ac29",
+    "sha256": "5986d363c5fbe95da39ff58eca8016119c3481ba70ffd744f44e4dba43a96e72",
+    "rule_id": "med-glimepiride-alcohol",
+    "ingredient": "Glimepiride",
+    "display": "格列美脲（Glimepiride）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ff0de99-272e-4e68-9caf-69f3f146ac29",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ff0de99-272e-4e68-9caf-69f3f146ac29",
+    "kind": "label",
+    "section": "Glimepiride，第 5.1 節 Hypoglycemia 及第 7.1 節 Drugs Affecting Glucose Metabolism",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Hydrochlorothiazide 與酒精",
+    "document_name": "仿單｜Hydrochlorothiazide 與酒精",
+    "content": "仿單｜Hydrochlorothiazide 與酒精。Hydrochlorothiazide 可能引起姿勢性低血壓。飲酒或喝含酒精飲品可能加重血壓下降，站起來時較容易頭暈。 出處 Hydrochlorothiazide，Precautions／Drug Interactions／Alcohol, Barbiturates or Narcotics 及 Adverse Reactions 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03b7e52e-0003-47c3-af12-93ef00800b37",
+    "sha256": "b8197f0f6d83c43f29dd11d75d9249e034fb5e83d54e937f86a1644bc5c324af",
+    "rule_id": "med-hydrochlorothiazide-alcohol",
+    "ingredient": "Hydrochlorothiazide",
+    "display": "氫氯噻嗪（Hydrochlorothiazide）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03b7e52e-0003-47c3-af12-93ef00800b37",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03b7e52e-0003-47c3-af12-93ef00800b37",
+    "kind": "label",
+    "section": "Hydrochlorothiazide，Precautions／Drug Interactions／Alcohol, Barbiturates or Narcotics 及 Adverse Reactions",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Ibuprofen 與酒精",
+    "document_name": "仿單｜Ibuprofen 與酒精",
+    "content": "仿單｜Ibuprofen 與酒精。Ibuprofen 可能造成嚴重胃出血。非處方藥標示特別指出，用藥期間每天喝 3 杯或更多含酒精飲品會增加風險，單張照片無法判斷每天的飲酒量。 出處 Ibuprofen 非處方藥標示，Drug Facts／Warnings／Stomach bleeding warning 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e16c4fef-4fb7-4652-83f8-d84e66272123",
+    "sha256": "671b5630ebe7afcacd60166f4a5ecd6a6ef87b00bbb330c294d684f72a71acc0",
+    "rule_id": "med-ibuprofen-alcohol",
+    "ingredient": "Ibuprofen",
+    "display": "布洛芬（Ibuprofen）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e16c4fef-4fb7-4652-83f8-d84e66272123",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e16c4fef-4fb7-4652-83f8-d84e66272123",
+    "kind": "label",
+    "section": "Ibuprofen 非處方藥標示，Drug Facts／Warnings／Stomach bleeding warning",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Indapamide 與酒精飲品",
+    "document_name": "仿單｜Indapamide 與酒精飲品",
+    "content": "仿單｜Indapamide 與酒精飲品。Indapamide（Natrilix 2.5 mg）可能引起姿勢性低血壓。飲酒或喝含酒精飲品可能加重這種情形，站起來時較容易頭暈。 出處 澳洲 Natrilix 2.5 mg 產品資訊第 4.4 節 Special Warnings and Precautions for Use（第 3 頁） 來源 https://apps.medicines.org.au/files/sepnatri.pdf#page=3",
+    "sha256": "6b7c454e936cc007fe95b6e10796979a23fdcad88a9d0350871b5b99887d231d",
+    "rule_id": "med-indapamide-alcohol",
+    "ingredient": "Indapamide",
+    "display": "吲達帕胺（Indapamide）",
+    "food_key": "alcohol-drinks",
+    "food_name": "酒精飲品",
+    "sql_url": "https://apps.medicines.org.au/files/sepnatri.pdf#page=3",
+    "url": "https://apps.medicines.org.au/files/sepnatri.pdf#page=3",
+    "kind": "label",
+    "section": "澳洲 Natrilix 2.5 mg 產品資訊第 4.4 節 Special Warnings and Precautions for Use（第 3 頁）",
+    "secondary": [
+      {
+        "url": "https://www.tga.gov.au/resources/artg/45361",
+        "section": "澳洲 TGA，ARTG 45361，Natrilix 2.5 mg 產品登記及 Product Information 入口"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Irbesartan 與含鉀代鹽",
+    "document_name": "仿單｜Irbesartan 與含鉀代鹽",
+    "content": "仿單｜Irbesartan 與含鉀代鹽。Irbesartan（Avapro）與含鉀代鹽併用可能使血鉀過高。低鈉鹽若含氯化鉀也屬這類代鹽，仿單提醒使用前先詢問醫療人員。 出處 Avapro，第 7.1 節 Agents Increasing Serum Potassium 及第 17 節 Patient Counseling Information 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7885b2a8-be4e-48ab-8113-4e6ab791eb98",
+    "sha256": "1904721400ac6c399f48f391b2e5adac503cb18762dd21e6c2bd4debe79e61ac",
+    "rule_id": "med-irbesartan-ksalt",
+    "ingredient": "Irbesartan",
+    "display": "厄貝沙坦（Irbesartan）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7885b2a8-be4e-48ab-8113-4e6ab791eb98",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7885b2a8-be4e-48ab-8113-4e6ab791eb98",
+    "kind": "label",
+    "section": "Avapro，第 7.1 節 Agents Increasing Serum Potassium 及第 17 節 Patient Counseling Information",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Lercanidipine 與酒精",
+    "document_name": "仿單｜Lercanidipine 與酒精",
+    "content": "仿單｜Lercanidipine 與酒精。酒精可能增強 Lercanidipine（Lercanidipin STADA）的降血壓作用和副作用。病人用藥說明提醒治療期間避免飲用含酒精飲品。 出處 愛爾蘭 HPRA，Lercanidipin STADA 病人用藥說明第 2 節 With food, drink and alcohol（第 2 頁） 來源 https://assets.hpra.ie/products/Human/15096/5ce8bd34-6642-4010-9f36-b07151ec5430.pdf#page=2",
+    "sha256": "ab5a148b81ebcefeafe516db0a6afb1ec45fa00e47255e25203c0c43ed1bd7fc",
+    "rule_id": "med-lercanidipine-alcohol",
+    "ingredient": "Lercanidipine",
+    "display": "樂卡地平（Lercanidipine）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://assets.hpra.ie/products/Human/15096/5ce8bd34-6642-4010-9f36-b07151ec5430.pdf#page=2",
+    "url": "https://assets.hpra.ie/products/Human/15096/5ce8bd34-6642-4010-9f36-b07151ec5430.pdf#page=2",
+    "kind": "label",
+    "section": "愛爾蘭 HPRA，Lercanidipin STADA 病人用藥說明第 2 節 With food, drink and alcohol（第 2 頁）",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Lercanidipine 與葡萄柚",
+    "document_name": "仿單｜Lercanidipine 與葡萄柚",
+    "content": "仿單｜Lercanidipine 與葡萄柚。葡萄柚汁可能提高 Lercanidipine（Lercanidipin STADA）的血中濃度。病人用藥說明明列服藥期間不可食用葡萄柚或飲用葡萄柚汁。 出處 愛爾蘭 HPRA，Lercanidipin STADA 病人用藥說明第 2 節 With food, drink and alcohol（第 2 頁） 來源 https://assets.hpra.ie/products/Human/15096/5ce8bd34-6642-4010-9f36-b07151ec5430.pdf#page=2",
+    "sha256": "223c6c8f168ef7d396ea01f0520e5201572f116c5022e1105fd0bf66b00326ba",
+    "rule_id": "med-lercanidipine-grapefruit",
+    "ingredient": "Lercanidipine",
+    "display": "樂卡地平（Lercanidipine）",
+    "food_key": "grapefruit",
+    "food_name": "葡萄柚及葡萄柚汁",
+    "sql_url": "https://assets.hpra.ie/products/Human/15096/5ce8bd34-6642-4010-9f36-b07151ec5430.pdf#page=2",
+    "url": "https://assets.hpra.ie/products/Human/15096/5ce8bd34-6642-4010-9f36-b07151ec5430.pdf#page=2",
+    "kind": "label",
+    "section": "愛爾蘭 HPRA，Lercanidipin STADA 病人用藥說明第 2 節 With food, drink and alcohol（第 2 頁）",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Linezolid 與高酪胺食品",
+    "document_name": "仿單｜Linezolid 與高酪胺食品",
+    "content": "仿單｜Linezolid 與高酪胺食品。Linezolid 用藥期間若大量攝取高酪胺食物或飲料，血壓可能明顯上升。仿單列舉熟成起司、發酵或風乾肉品等例子，實際酪胺含量會受製作和保存方式影響。 出處 Linezolid 錠，第 12.3 節 Pharmacokinetics／Tyramine 及第 17 節 Patient Counseling Information 來源 https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=90dd8c13-c428-4472-91e5-5b1fcdc4fce3&type=display",
+    "sha256": "0f3c5e8a4a7f4c6b56dd76c76556ac06d0fee580b9bdc72ac087f0dfedc9cb5c",
+    "rule_id": "med-linezolid-tyramine",
+    "ingredient": "Linezolid",
+    "display": "利奈唑胺（Linezolid）",
+    "food_key": "tyramine",
+    "food_name": "高酪胺的熟成或發酵食品",
+    "sql_url": "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=90dd8c13-c428-4472-91e5-5b1fcdc4fce3&type=display",
+    "url": "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=90dd8c13-c428-4472-91e5-5b1fcdc4fce3&type=display",
+    "kind": "label",
+    "section": "Linezolid 錠，第 12.3 節 Pharmacokinetics／Tyramine 及第 17 節 Patient Counseling Information",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Losartan 與含鉀代鹽",
+    "document_name": "仿單｜Losartan 與含鉀代鹽",
+    "content": "仿單｜Losartan 與含鉀代鹽。Losartan（Cozaar）與含鉀代鹽併用可能使血鉀過高。低鈉鹽若含氯化鉀也屬這類代鹽，仿單提醒使用前先詢問醫療人員。 出處 Cozaar，第 7.1 節 Agents Increasing Serum Potassium 及第 17 節 Patient Counseling Information 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39",
+    "sha256": "9280946c97dfdf40aa95767e38090f26eabe32f614e49b5c6e534f3d9b4639cf",
+    "rule_id": "med-losartan-ksalt",
+    "ingredient": "Losartan",
+    "display": "氯沙坦（Losartan）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39",
+    "kind": "label",
+    "section": "Cozaar，第 7.1 節 Agents Increasing Serum Potassium 及第 17 節 Patient Counseling Information",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Lovastatin 與葡萄柚汁",
+    "document_name": "仿單｜Lovastatin 與葡萄柚汁",
+    "content": "仿單｜Lovastatin 與葡萄柚汁。葡萄柚汁可能使 Lovastatin（Altoprev 緩釋錠）的血中濃度上升，增加肌肉病變及橫紋肌溶解的風險。仿單不建議用藥期間飲用葡萄柚汁。 出處 美國 FDA，Altoprev 緩釋錠仿單第 7.1 節 Grapefruit Juice（第 9 頁）及第 12.3 節 來源 https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/021316s037lbl.pdf#page=9",
+    "sha256": "2c7652be6b1a6bb1a963fbb916667492d42d8e5494f39b2ddeb30fbff4bff1f5",
+    "rule_id": "med-lovastatin-grapefruitjuice",
+    "ingredient": "Lovastatin",
+    "display": "洛伐他汀（Lovastatin）",
+    "food_key": "grapefruitjuice",
+    "food_name": "葡萄柚汁",
+    "sql_url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/021316s037lbl.pdf#page=4",
+    "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/021316s037lbl.pdf#page=9",
+    "kind": "label",
+    "section": "美國 FDA，Altoprev 緩釋錠仿單第 7.1 節 Grapefruit Juice（第 9 頁）及第 12.3 節",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Metronidazole 與酒精",
+    "document_name": "仿單｜Metronidazole 與酒精",
+    "content": "仿單｜Metronidazole 與酒精。口服 Metronidazole 期間飲酒，可能出現腹絞痛、噁心、嘔吐、頭痛或潮紅。仿單提醒治療期間及結束後至少 3 天應避免酒精及含丙二醇的產品。 出處 口服 Metronidazole，Contraindications／Interaction with Alcohol 及 Precautions／Interaction with Alcohol 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dc8e448e-ac4e-4efc-8851-c368e31b9d69",
+    "sha256": "d5e9f535d2991c69e8013c54f89e6b8af8117e7ca8da4eac5a78d5d063e6f5c4",
+    "rule_id": "med-metronidazole-alcohol",
+    "ingredient": "Metronidazole",
+    "display": "甲硝唑（Metronidazole）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dc8e448e-ac4e-4efc-8851-c368e31b9d69",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dc8e448e-ac4e-4efc-8851-c368e31b9d69",
+    "kind": "label",
+    "section": "口服 Metronidazole，Contraindications／Interaction with Alcohol 及 Precautions／Interaction with Alcohol",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "衛教｜Nifedipine 與文旦柚子",
+    "document_name": "衛教｜Nifedipine 與文旦柚子",
+    "content": "衛教｜Nifedipine 與文旦柚子。食藥署明列 Nifedipine 可能與柚子（文旦）及葡萄柚產生交互作用，使降血壓效果增強、血壓過低。Adalat CC 仿單另有葡萄柚及葡萄柚汁的警語，仿單中的果汁研究不能用來推算文旦的影響程度。 出處 臺灣食藥署〈中秋吃柚，小心藥物交互作用〉及附表「降血壓藥」 補充資料 https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f636694553407691459 來源 https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111",
+    "sha256": "73384371565b15c6127b622bab24ff9d881a21569a73c85ce0e55a6ed99d7687",
+    "rule_id": "med-nifedipine-pomelo",
+    "ingredient": "Nifedipine",
+    "display": "硝苯地平（Nifedipine）",
+    "food_key": "pomelo",
+    "food_name": "文旦／柚子",
+    "sql_url": "https://www.fda.gov.tw/Tc/PublishOtherEpaperContent.aspx?id=1475&r=666190815&tid=4471",
+    "url": "https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111",
+    "kind": "guidance",
+    "section": "臺灣食藥署〈中秋吃柚，小心藥物交互作用〉及附表「降血壓藥」",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f636694553407691459",
+        "section": "食藥署〈常見容易與柚子、葡萄柚產生交互作用的藥物〉附表第 1 列「降血壓藥」"
+      },
+      {
+        "url": "https://www.fda.gov.tw/TC/includes/GetFile.ashx?id=f637979712951977872#page=1",
+        "section": "食藥署《藥物食品安全週報》第 886 期〈六大類藥品，勿與柚子同時服用〉降血壓藥及第 2 頁風險說明"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=8d247bfb-8309-4cb8-847c-b4619a3d36d8",
+        "section": "Adalat CC 緩釋錠，Clinical Pharmacology 及 Drug Interactions／Grapefruit Juice，僅葡萄柚及葡萄柚汁"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Olmesartan 與含鉀代鹽",
+    "document_name": "仿單｜Olmesartan 與含鉀代鹽",
+    "content": "仿單｜Olmesartan 與含鉀代鹽。Olmesartan 與含鉀代鹽併用可能使血鉀過高，腎功能不佳或有糖尿病的人風險較高。嚴重的高血鉀可能影響心律。 出處 DailyMed BENICAR 第 5.6、7.1 節，Hyperkalemia 及 Agents Increasing Serum Potassium 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dc3f1fd4-5578-4c5d-be7b-12e3f8f3e7df",
+    "sha256": "950d9a04783122c9fe323c4abe1aa1f56360e5b90c24bc34f083ab836e5d9003",
+    "rule_id": "med-olmesartan-ksalt",
+    "ingredient": "Olmesartan",
+    "display": "奧美沙坦（Olmesartan）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dc3f1fd4-5578-4c5d-be7b-12e3f8f3e7df",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dc3f1fd4-5578-4c5d-be7b-12e3f8f3e7df",
+    "kind": "label",
+    "section": "DailyMed BENICAR 第 5.6、7.1 節，Hyperkalemia 及 Agents Increasing Serum Potassium",
+    "secondary": [
+      {
+        "url": "https://medlineplus.gov/ency/article/001179.htm",
+        "section": "MedlinePlus 高血鉀，Causes、Symptoms 及 Possible Complications"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Phenelzine 與高酪胺食品",
+    "document_name": "仿單｜Phenelzine 與高酪胺食品",
+    "content": "仿單｜Phenelzine 與高酪胺食品。Phenelzine 遇到熟成起司、醃鯡魚等高酪胺食物，可能引發高血壓危象。NARDIL 仿單提醒用藥期間及停藥後兩週內都要避開這類食物。 出處 DailyMed NARDIL，Contraindications 及 Warnings 中的 Warning to the Patient 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=513a41d0-37d4-4355-8a6d-a2c643bce6fa",
+    "sha256": "cb6b0d8e7966df7451e9595af5f872ae2f67fd1c83c2f4ddc560e37f14ded07b",
+    "rule_id": "med-phenelzine-tyramine",
+    "ingredient": "Phenelzine",
+    "display": "苯乙肼（Phenelzine）",
+    "food_key": "tyramine",
+    "food_name": "高酪胺的熟成或發酵食品",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=513a41d0-37d4-4355-8a6d-a2c643bce6fa",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=513a41d0-37d4-4355-8a6d-a2c643bce6fa",
+    "kind": "label",
+    "section": "DailyMed NARDIL，Contraindications 及 Warnings 中的 Warning to the Patient",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Pitavastatin 與酒精飲品",
+    "document_name": "仿單｜Pitavastatin 與酒精飲品",
+    "content": "仿單｜Pitavastatin 與酒精飲品。服用 Pitavastatin 期間，大量飲酒或有肝病史可能增加肝損傷風險。單張含酒精飲品照片無法判斷飲酒量。 出處 DailyMed LIVALO 第 5.3 節 Hepatic Dysfunction 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=44dcbf97-99ec-427c-ba50-207e0069d6d2",
+    "sha256": "8fd443770c4889f35bde0f5f5a3b0678befecc9dc5e2a9cca248b8d89c862fc5",
+    "rule_id": "med-pitavastatin-alcohol",
+    "ingredient": "Pitavastatin",
+    "display": "匹伐他汀（Pitavastatin）",
+    "food_key": "alcohol-drinks",
+    "food_name": "酒精飲品",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=44dcbf97-99ec-427c-ba50-207e0069d6d2",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=44dcbf97-99ec-427c-ba50-207e0069d6d2",
+    "kind": "label",
+    "section": "DailyMed LIVALO 第 5.3 節 Hepatic Dysfunction",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Pravastatin 與酒精飲品",
+    "document_name": "仿單｜Pravastatin 與酒精飲品",
+    "content": "仿單｜Pravastatin 與酒精飲品。服用 Pravastatin 期間，大量飲酒或有肝病史可能增加肝損傷風險。單張含酒精飲品照片無法判斷飲酒量。 出處 美國 FDA PRAVACHOL 第 5.3 節 Hepatic Dysfunction，第 5 頁 來源 https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/019898s070lbl.pdf#page=5",
+    "sha256": "d7f304b279add8d6daafd933e4049907e50bd4978a953443f932a91a7cf73984",
+    "rule_id": "med-pravastatin-alcohol",
+    "ingredient": "Pravastatin",
+    "display": "普伐他汀（Pravastatin）",
+    "food_key": "alcohol-drinks",
+    "food_name": "酒精飲品",
+    "sql_url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/019898s070lbl.pdf#page=5",
+    "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/019898s070lbl.pdf#page=5",
+    "kind": "label",
+    "section": "美國 FDA PRAVACHOL 第 5.3 節 Hepatic Dysfunction，第 5 頁",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Propranolol 與酒精",
+    "document_name": "仿單｜Propranolol 與酒精",
+    "content": "仿單｜Propranolol 與酒精。酒精可能提高 Propranolol 的血中濃度。喝含酒精飲品也可能增強降血壓的作用，讓人頭暈。 出處 DailyMed Propranolol Hydrochloride 錠，Drug Interactions 中的 Alcohol 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e289160e-0f3a-4667-b8ba-9c93fbf21a30",
+    "sha256": "41dbb2a9a2f7d593b593346b9c6e1a0ef0fd18a26bd38facca4d60a31442e595",
+    "rule_id": "med-propranolol-alcohol",
+    "ingredient": "Propranolol",
+    "display": "普萘洛爾（Propranolol）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e289160e-0f3a-4667-b8ba-9c93fbf21a30",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e289160e-0f3a-4667-b8ba-9c93fbf21a30",
+    "kind": "label",
+    "section": "DailyMed Propranolol Hydrochloride 錠，Drug Interactions 中的 Alcohol",
+    "secondary": [
+      {
+        "url": "https://www.nhs.uk/medicines/propranolol/common-questions-about-propranolol/",
+        "section": "NHS Common questions about propranolol，飲酒與血壓"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Ramipril 與含鉀代鹽",
+    "document_name": "仿單｜Ramipril 與含鉀代鹽",
+    "content": "仿單｜Ramipril 與含鉀代鹽。Ramipril 與含鉀代鹽併用可能造成高血鉀，嚴重時會影響心律。仿單提醒，使用含鉀代鹽前應先詢問醫師。 出處 DailyMed ALTACE 第 2.4、5.8 及 17 節，Hyperkalemia 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fc34cd8-86e6-4034-73bd-4263a68ba046",
+    "sha256": "babe058081e7664a59a5f102eff51072b6b9441f435d978b51ccc756739db1c4",
+    "rule_id": "med-ramipril-ksalt",
+    "ingredient": "Ramipril",
+    "display": "雷米普利（Ramipril）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fc34cd8-86e6-4034-73bd-4263a68ba046",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fc34cd8-86e6-4034-73bd-4263a68ba046",
+    "kind": "label",
+    "section": "DailyMed ALTACE 第 2.4、5.8 及 17 節，Hyperkalemia",
+    "secondary": [
+      {
+        "url": "https://medlineplus.gov/ency/article/001179.htm",
+        "section": "MedlinePlus 高血鉀，Causes、Symptoms 及 Possible Complications"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Rosuvastatin 與酒精飲品",
+    "document_name": "仿單｜Rosuvastatin 與酒精飲品",
+    "content": "仿單｜Rosuvastatin 與酒精飲品。服用 Rosuvastatin 期間，大量飲酒或有肝病史可能增加肝損傷風險。單張含酒精飲品照片無法判斷飲酒量。 出處 DailyMed CRESTOR 第 5.3 及 8.7 節，Hepatic Dysfunction 和 Hepatic Impairment 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=325a5d0e-9a72-4015-9fcd-1655fb504cee",
+    "sha256": "5eeb71582b76d60d76f6a097ff458f5d948f0ded5a4725cc5df9ad3085a63d01",
+    "rule_id": "med-rosuvastatin-alcohol",
+    "ingredient": "Rosuvastatin",
+    "display": "瑞舒伐他汀（Rosuvastatin）",
+    "food_key": "alcohol-drinks",
+    "food_name": "酒精飲品",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=325a5d0e-9a72-4015-9fcd-1655fb504cee",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=325a5d0e-9a72-4015-9fcd-1655fb504cee",
+    "kind": "label",
+    "section": "DailyMed CRESTOR 第 5.3 及 8.7 節，Hepatic Dysfunction 和 Hepatic Impairment",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Sertraline 與酒精",
+    "document_name": "仿單｜Sertraline 與酒精",
+    "content": "仿單｜Sertraline 與酒精。Sertraline 可能引起嗜睡，或使判斷和反應變慢。口服錠的用藥說明提醒服藥期間應避免飲酒及含酒精飲品。 出處 DailyMed Sertraline 錠 Medication Guide，What should I avoid while taking sertraline tablets? 來源 https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=410d1ab4-cd1e-2b24-e054-00144ff88e88",
+    "sha256": "efa671a47c95190a1f289eba7a432ba834ef5121c15c1812c030eee1c4966789",
+    "rule_id": "med-sertraline-alcohol",
+    "ingredient": "Sertraline",
+    "display": "舍曲林（Sertraline）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=410d1ab4-cd1e-2b24-e054-00144ff88e88",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=410d1ab4-cd1e-2b24-e054-00144ff88e88",
+    "kind": "label",
+    "section": "DailyMed Sertraline 錠 Medication Guide，What should I avoid while taking sertraline tablets?",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "衛教｜Simvastatin 與文旦柚子",
+    "document_name": "衛教｜Simvastatin 與文旦柚子",
+    "content": "衛教｜Simvastatin 與文旦柚子。食藥署將 Simvastatin 列為可能與柚子（文旦）交互作用的降血脂藥，大量食用可能提高藥物血中濃度及副作用風險。仿單中的葡萄柚汁研究無法用來推算文旦的影響程度。 出處 食藥署〈中秋吃柚，小心藥物交互作用〉及附表的降血脂藥欄 補充資料 https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f636694553407691459 來源 https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111",
+    "sha256": "714f2fc4ecd7be2bb83784e86c6823b0b340332be2b155cc9bdf7f055ae4bd6f",
+    "rule_id": "med-simvastatin-pomelo",
+    "ingredient": "Simvastatin",
+    "display": "辛伐他汀（Simvastatin）",
+    "food_key": "pomelo",
+    "food_name": "文旦／柚子",
+    "sql_url": "https://www.fda.gov.tw/Tc/PublishOtherEpaperContent.aspx?id=1475&r=666190815&tid=4471",
+    "url": "https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111",
+    "kind": "guidance",
+    "section": "食藥署〈中秋吃柚，小心藥物交互作用〉及附表的降血脂藥欄",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f636694553407691459",
+        "section": "食藥署 1040927 附表，降血脂藥 Simvastatin"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=30fe2447-4dd3-43e6-bac5-0f754ab77c3a",
+        "section": "DailyMed Simvastatin 錠第 7.1 節 Grapefruit Juice，限葡萄柚汁"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Spironolactone 與含鉀代鹽",
+    "document_name": "仿單｜Spironolactone 與含鉀代鹽",
+    "content": "仿單｜Spironolactone 與含鉀代鹽。Spironolactone 可能使血鉀升高，使用含鉀代鹽或腎功能不佳時風險更高。嚴重的高血鉀可能影響心律。 出處 DailyMed Spironolactone 錠第 5.1、7.1 及 17 節，Hyperkalemia 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=73564b3d-8ede-4008-b75c-1277153b5bb6",
+    "sha256": "2d9f7b0994341966b526a1b1cbefd1de655d2bcd0c920ed80a1557746ffdd90b",
+    "rule_id": "med-spironolactone-ksalt",
+    "ingredient": "Spironolactone",
+    "display": "螺內酯（Spironolactone）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=consumer&setid=73564b3d-8ede-4008-b75c-1277153b5bb6",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=73564b3d-8ede-4008-b75c-1277153b5bb6",
+    "kind": "label",
+    "section": "DailyMed Spironolactone 錠第 5.1、7.1 及 17 節，Hyperkalemia",
+    "secondary": [
+      {
+        "url": "https://medlineplus.gov/ency/article/001179.htm",
+        "section": "MedlinePlus 高血鉀，Causes、Symptoms 及 Possible Complications"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "衛教｜Tacrolimus 與文旦柚子",
+    "document_name": "衛教｜Tacrolimus 與文旦柚子",
+    "content": "衛教｜Tacrolimus 與文旦柚子。口服 Tacrolimus 期間食用柚子（文旦）可能影響藥物血中濃度。英國劍橋大學醫院的自體免疫性肝病衛教將柚子與葡萄柚分開列出，提醒服藥期間都應避免。 出處 英國劍橋大學醫院，自體免疫性肝病衛教 Taking tacrolimus alongside other medicines and food 補充資料 https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111 來源 https://www.cuh.nhs.uk/patient-information/tacrolimus-for-the-treatment-of-autoimmune-liver-disease/",
+    "sha256": "a96bc2cfcd8fed4f2c5e7d79928d7aeefae03a5b74bc793ca82ee606b9b023d2",
+    "rule_id": "med-tacrolimus-pomelo",
+    "ingredient": "Tacrolimus",
+    "display": "他克莫司（Tacrolimus）",
+    "food_key": "pomelo",
+    "food_name": "文旦／柚子",
+    "sql_url": "https://www.fda.gov.tw/Tc/PublishOtherEpaperContent.aspx?id=1475&r=666190815&tid=4471",
+    "url": "https://www.cuh.nhs.uk/patient-information/tacrolimus-for-the-treatment-of-autoimmune-liver-disease/",
+    "kind": "guidance",
+    "section": "英國劍橋大學醫院，自體免疫性肝病衛教 Taking tacrolimus alongside other medicines and food",
+    "secondary": [
+      {
+        "url": "https://www.fda.gov.tw/tc/newsContent.aspx?chk=c88ab28e-e7cc-4b27-9238-61370f885e0c&id=14111",
+        "section": "食藥署〈中秋吃柚，小心藥物交互作用〉"
+      },
+      {
+        "url": "https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f636694553407691459",
+        "section": "食藥署 1040927 附表，免疫抑制劑 Tacrolimus"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b310c6b-e035-4e44-9573-4001d58b2ad5",
+        "section": "DailyMed Tacrolimus 膠囊第 7.2 節，限葡萄柚與葡萄柚汁"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Telmisartan 與含鉀代鹽",
+    "document_name": "仿單｜Telmisartan 與含鉀代鹽",
+    "content": "仿單｜Telmisartan 與含鉀代鹽。Telmisartan 與含鉀代鹽併用可能造成高血鉀，嚴重時會影響心律。仿單提醒，使用含鉀代鹽前應先詢問開藥的醫療人員。 出處 美國 FDA MICARDIS 第 5.3 及 17 節，第 3、9 頁 來源 https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/020850s045lbl.pdf#page=9",
+    "sha256": "607b4d1bf6f196d7fff9076afd3230d110009cb48a8defd4dd68c763b35bdb21",
+    "rule_id": "med-telmisartan-ksalt",
+    "ingredient": "Telmisartan",
+    "display": "替米沙坦（Telmisartan）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/020850s045lbl.pdf#page=9",
+    "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/020850s045lbl.pdf#page=9",
+    "kind": "label",
+    "section": "美國 FDA MICARDIS 第 5.3 及 17 節，第 3、9 頁",
+    "secondary": [
+      {
+        "url": "https://medlineplus.gov/ency/article/001179.htm",
+        "section": "MedlinePlus 高血鉀，Causes、Symptoms 及 Possible Complications"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Tinidazole 與酒精",
+    "document_name": "仿單｜Tinidazole 與酒精",
+    "content": "仿單｜Tinidazole 與酒精。口服 Tinidazole 期間飲酒可能引起腹絞痛、噁心、嘔吐、頭痛或潮紅。仿單提醒治療期間及結束後 3 天內應避免含酒精飲品及含乙醇或丙二醇的製劑。 出處 DailyMed TINDAMAX 第 7.1 及 17.2 節 Alcohol Avoidance 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc5aaeb2-a7c3-4ff5-a2be-4eaf162453fb",
+    "sha256": "75c8b7599f8481ec921b5992895d76b14812c22364106f20a9768c01670e4ad6",
+    "rule_id": "med-tinidazole-alcohol",
+    "ingredient": "Tinidazole",
+    "display": "替硝唑（Tinidazole）",
+    "food_key": "alcohol",
+    "food_name": "酒精飲品及含酒配料",
+    "sql_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc5aaeb2-a7c3-4ff5-a2be-4eaf162453fb",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc5aaeb2-a7c3-4ff5-a2be-4eaf162453fb",
+    "kind": "label",
+    "section": "DailyMed TINDAMAX 第 7.1 及 17.2 節 Alcohol Avoidance",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Valsartan 與含鉀代鹽",
+    "document_name": "仿單｜Valsartan 與含鉀代鹽",
+    "content": "仿單｜Valsartan 與含鉀代鹽。Valsartan 與含鉀代鹽併用可能造成高血鉀，嚴重時會影響心律。仿單提醒，使用代鹽前應先詢問醫療人員。 出處 美國 FDA DIOVAN 第 7.1 及 17 節，第 7、17 頁 來源 https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021283Orig1s062lbl.pdf#page=7",
+    "sha256": "3a97df89e3e3d7f61be35d9ed9c2cee59324673ba2dd15a1b4b0f1b12c808184",
+    "rule_id": "med-valsartan-ksalt",
+    "ingredient": "Valsartan",
+    "display": "纈沙坦（Valsartan）",
+    "food_key": "ksalt",
+    "food_name": "含鉀代鹽或低鈉鹽",
+    "sql_url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021283Orig1s062lbl.pdf#page=7",
+    "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021283Orig1s062lbl.pdf#page=7",
+    "kind": "label",
+    "section": "美國 FDA DIOVAN 第 7.1 及 17 節，第 7、17 頁",
+    "secondary": [
+      {
+        "url": "https://medlineplus.gov/ency/article/001179.htm",
+        "section": "MedlinePlus 高血鉀，Causes、Symptoms 及 Possible Complications"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Verapamil 與葡萄柚",
+    "document_name": "仿單｜Verapamil 與葡萄柚",
+    "content": "仿單｜Verapamil 與葡萄柚。葡萄柚汁可能使 Verapamil 的血中濃度升高。ISOPTIN 仿單提醒用藥期間應避免食用葡萄柚及飲用葡萄柚汁。 出處 紐西蘭 Medsafe ISOPTIN 和 ISOPTIN SR 第 4.5 節 Grapefruit juice，第 8 頁 來源 https://www.medsafe.govt.nz/Profs/Datasheet/i/IsoptintabSRtab.pdf#page=8",
+    "sha256": "3692d05a9803e753d18f66bb5aae8cbaa051367ab86e11cb174bb4a359aaa80f",
+    "rule_id": "med-verapamil-grapefruit",
+    "ingredient": "Verapamil",
+    "display": "維拉帕米（Verapamil）",
+    "food_key": "grapefruit",
+    "food_name": "葡萄柚及葡萄柚汁",
+    "sql_url": "https://www.medsafe.govt.nz/Profs/Datasheet/i/IsoptintabSRtab.pdf#page=8",
+    "url": "https://www.medsafe.govt.nz/Profs/Datasheet/i/IsoptintabSRtab.pdf#page=8",
+    "kind": "label",
+    "section": "紐西蘭 Medsafe ISOPTIN 和 ISOPTIN SR 第 4.5 節 Grapefruit juice，第 8 頁",
+    "secondary": [],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "衛教｜Warfarin 與蔓越莓汁",
+    "document_name": "衛教｜Warfarin 與蔓越莓汁",
+    "content": "衛教｜Warfarin 與蔓越莓汁。服用 Warfarin 時喝蔓越莓汁可能增強抗凝血作用。已有凝血指數（INR）上升或出血的個案報告，英國 NHS 建議服藥期間避開蔓越莓汁。 出處 NHS Anticoagulant medicines，Food and drink，蔓越莓汁 補充資料 https://assets.publishing.service.gov.uk/media/5df76110e5274a0910cb6d46/Warfarin_changes_to_safety_information.pdf 來源 https://www.nhs.uk/medicines/anticoagulants/considerations/",
+    "sha256": "b824d4eb8b0398940ca6978fd864e465a803921f2401b3fe4abd7f2bada89cf7",
+    "rule_id": "med-warfarin-cranberry",
+    "ingredient": "Warfarin",
+    "display": "華法林（Warfarin）",
+    "food_key": "cranberry",
+    "food_name": "蔓越莓汁",
+    "sql_url": "https://www.nhs.uk/medicines/anticoagulants/considerations/",
+    "url": "https://www.nhs.uk/medicines/anticoagulants/considerations/",
+    "kind": "guidance",
+    "section": "NHS Anticoagulant medicines，Food and drink，蔓越莓汁",
+    "secondary": [
+      {
+        "url": "https://assets.publishing.service.gov.uk/media/5df76110e5274a0910cb6d46/Warfarin_changes_to_safety_information.pdf",
+        "section": "英國 MHRA Warfarin 安全資訊第 4.5 節，第 9 頁 Interactions with food and food supplements"
+      },
+      {
+        "url": "https://www.nhs.uk/medicines/warfarin/",
+        "section": "NHS Warfarin，飲食注意事項"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "衛教｜Warfarin 與葡萄柚汁",
+    "document_name": "衛教｜Warfarin 與葡萄柚汁",
+    "content": "衛教｜Warfarin 與葡萄柚汁。服用 Warfarin 時喝葡萄柚汁可能影響抗凝血效果。英國藥品主管機關指出，部分人的凝血指數（INR）可能略為上升，相關證據有限。英國 NHS 建議服藥期間避開葡萄柚汁。 出處 NHS Anticoagulant medicines，Food and drink，葡萄柚汁 補充資料 https://assets.publishing.service.gov.uk/media/5df76110e5274a0910cb6d46/Warfarin_changes_to_safety_information.pdf 來源 https://www.nhs.uk/medicines/anticoagulants/considerations/",
+    "sha256": "be04fe37c557e0ead611092467a54dfb19119be012ff1bc165d6ec30af44b5f0",
+    "rule_id": "med-warfarin-grapefruitjuice",
+    "ingredient": "Warfarin",
+    "display": "華法林（Warfarin）",
+    "food_key": "grapefruitjuice",
+    "food_name": "葡萄柚汁",
+    "sql_url": "https://www.nhs.uk/medicines/anticoagulants/considerations/",
+    "url": "https://www.nhs.uk/medicines/anticoagulants/considerations/",
+    "kind": "guidance",
+    "section": "NHS Anticoagulant medicines，Food and drink，葡萄柚汁",
+    "secondary": [
+      {
+        "url": "https://assets.publishing.service.gov.uk/media/5df76110e5274a0910cb6d46/Warfarin_changes_to_safety_information.pdf",
+        "section": "英國 MHRA Warfarin 安全資訊第 4.5 節，第 9 頁 Interactions with food and food supplements"
+      },
+      {
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=541c9a70-adaf-4ef3-94ba-ad4e70dfa057",
+        "section": "DailyMed Warfarin Sodium 第 7.5 節，葡萄柚汁"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  },
+  {
+    "title": "仿單｜Warfarin 與維生素 K 飲食",
+    "document_name": "仿單｜Warfarin 與維生素 K 飲食",
+    "content": "仿單｜Warfarin 與維生素 K 飲食。服用 Warfarin 期間，突然大幅改變維生素 K 攝取量可能使抗凝血效果不穩。深綠色葉菜等含維生素 K 的食物可以照常吃，維持攝取量穩定即可。 出處 DailyMed Warfarin Sodium 第 7.5 節 Botanical (Herbal) Products and Foods 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=541c9a70-adaf-4ef3-94ba-ad4e70dfa057",
+    "sha256": "fafddba33a9ac24fdd3229e3ab2219c3387203d067030a037ac804f4806af739",
+    "rule_id": "med-warfarin-vitk",
+    "ingredient": "Warfarin",
+    "display": "華法林（Warfarin）",
+    "food_key": "vitk",
+    "food_name": "富含維生素 K 的深綠蔬菜",
+    "sql_url": "https://www.nhs.uk/medicines/anticoagulants/considerations/",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=541c9a70-adaf-4ef3-94ba-ad4e70dfa057",
+    "kind": "label",
+    "section": "DailyMed Warfarin Sodium 第 7.5 節 Botanical (Herbal) Products and Foods",
+    "secondary": [
+      {
+        "url": "https://www.nhs.uk/medicines/anticoagulants/considerations/",
+        "section": "NHS Anticoagulant medicines，Food and drink，綠色蔬菜與維生素 K"
+      },
+      {
+        "url": "https://assets.publishing.service.gov.uk/media/5df76110e5274a0910cb6d46/Warfarin_changes_to_safety_information.pdf",
+        "section": "英國 MHRA Warfarin 安全資訊第 4.5 節，第 9 頁 Interactions with food and food supplements"
+      }
+    ],
+    "reviewed": "2026-12-15"
+  }
+]

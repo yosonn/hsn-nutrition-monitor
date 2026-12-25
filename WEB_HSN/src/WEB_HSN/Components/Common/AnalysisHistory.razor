@@ -1,0 +1,79 @@
+@inject IHsnService HsnService
+
+<div class="hsn-analysis-history">
+    <button type="button" class="history-toggle" aria-expanded="@(_expanded ? "true" : "false")" @onclick="ToggleAsync">
+        分析歷程與當時設定
+    </button>
+    @if (_expanded)
+    {
+        <p class="hsn-muted">每版保留建立時的設定。更新分析會以目前的個人檔案產生新版。</p>
+        @if (_rows is null) { <p role="status">載入歷程中…</p> }
+        else if (_rows.Count == 0) { <p>這筆紀錄還沒有分析工作。</p> }
+        else
+        {
+            @foreach (var entry in _rows)
+            {
+                <details @key="entry.JobId">
+                    <summary>@LocalTime(entry.CreatedAt) · @VersionLabel(entry) <AnalysisModeInfo Job="entry" /></summary>
+                    @if (entry.AnalysisInputs is { Count: > 0 } inputs)
+                    {
+                        <dl>@foreach (var field in inputs) { <div><dt>@field.Key</dt><dd>@field.Value</dd></div> }</dl>
+                    }
+                    else { <p class="hsn-muted">此版本沒有可讀取的個人設定快照。</p> }
+                    @if ((entry.ReportText ?? entry.ArchivedReport) is { Length: > 0 } report)
+                    { <div class="hsn-report">@NutritionReportMarkup.Render(report)</div> }
+                    else if (entry.ErrorCode == "stale_context")
+                    { <p>此版本沒有留存報告內文。</p> }
+                </details>
+            }
+            @if (_rows.Count == 100) { <small>顯示最近 100 筆分析工作。</small> }
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string JobType { get; set; } = "";
+    [Parameter, EditorRequired] public string EntityId { get; set; } = "";
+    [Parameter] public AiJobDto? Latest { get; set; }
+    private bool _expanded;
+    private List<AiJobDto>? _rows;
+    private (string, string, Guid?, string?) _key;
+    private int _generation;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var next = (JobType, EntityId, Latest?.JobId, Latest?.Status);
+        if (_key == next) return;
+        if (_key.Item1 != JobType || _key.Item2 != EntityId) _expanded = false;
+        _key = next;
+        _rows = null;
+        ++_generation;
+        if (_expanded) await LoadAsync();
+    }
+
+    private async Task ToggleAsync()
+    {
+        _expanded = !_expanded;
+        if (_expanded) await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var generation = ++_generation;
+        var result = await HsnService.GetAiJobsAsync(jobType: JobType, entityId: EntityId, limit: 100, includeHistory: true);
+        if (generation == _generation) _rows = result;
+    }
+
+    private static string LocalTime(DateTime value) =>
+        DateTime.SpecifyKind(value, DateTimeKind.Utc).ToLocalTime().ToString("yyyy/MM/dd HH:mm:ss");
+
+    private static string VersionLabel(AiJobDto job) => job switch {
+        { Status: "succeeded" } => "已完成",
+        { ErrorCode: "stale_context", ArchivedReport: not null } => "餐點修改前的報告",
+        { ErrorCode: "stale_context" } => "舊版工作",
+        { Status: "running" } => "分析中",
+        { Status: "queued" } => "排隊中",
+        { Status: "cancelled" } => "已取消",
+        _ => "未完成"
+    };
+}

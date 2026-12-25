@@ -1,0 +1,44 @@
+.hsn-profile-safety { scroll-margin-top: calc(var(--hsn-topbar) + 16px); }
+.hsn-profile-safety h2 { margin: 0 0 .35rem; }
+.hsn-profile-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.hsn-profile-choice-group, .hsn-medications {
+    min-inline-size: 0; margin: 0; padding: 8px 12px 12px; border: 1px solid var(--hsn-border);
+    border-radius: 10px;
+}
+.hsn-profile-choice-group legend, .hsn-medications legend { padding: 0 4px; font-weight: 700; }
+.hsn-profile-choice-group legend span, .hsn-medications legend span { padding-left: 4px; font-size: .8rem; font-weight: 500; }
+.hsn-profile-option-list { max-height: 16rem; overflow-y: auto; overscroll-behavior: contain; }
+.hsn-profile-option-list label { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 5px 4px; cursor: pointer; }
+.hsn-profile-option-list label:hover { background: var(--hsn-accent-soft); }
+.hsn-profile-option-list input { min-width: 18px; height: 18px; accent-color: var(--hsn-accent); }
+.hsn-medication-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; }
+.hsn-medication-filters label { min-width: 0; font-size: .9rem; }
+.hsn-medication-filters select, .hsn-medication-filters input {
+    display: block; width: 100%; min-height: 42px; margin-top: 4px; padding: 7px 9px;
+    border: 1px solid #a0b3aa; border-radius: 7px; color: var(--hsn-ink); background: var(--hsn-surface);
+}
+.hsn-medication-list { margin-top: 8px; }
+.hsn-medication-list label > span { display: grid; gap: 2px; }
+.hsn-medication-list small { color: var(--hsn-muted); }
+.hsn-selected-meds { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.hsn-selected-meds button {
+    min-height: 34px; padding: 3px 10px; border: 1px solid var(--hsn-border); border-radius: 22px;
+    color: var(--hsn-accent-deep); background: var(--hsn-accent-soft);
+}
+.hsn-previous-meds { margin-top: 10px; }
+.hsn-previous-meds p { white-space: pre-line; overflow-wrap: anywhere; }
+.hsn-profile-save { justify-content: flex-end; margin-top: 14px; }
+.hsn-food-conflict-list { display: grid; gap: 9px; margin: 10px 0; }
+.hsn-food-conflict { padding: 11px 13px; border: 1px solid var(--hsn-border); border-left: 4px solid #537771; border-radius: 9px; background: #eff7f4; }
+.hsn-food-conflict p { margin: 4px 0; }
+.hsn-conflict-title { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; overflow-wrap: anywhere; }
+.hsn-conflict-badge { border-radius: 5px; font-weight: 700; color: #365d55; padding: 2px 7px; background: #ddeee7; }
+.hsn-conflict-level-3 { border-left-color: #a92c32; background: #fff2f2; }
+.hsn-conflict-level-3 .hsn-conflict-badge { background: #a92c32; color: white; }
+.hsn-conflict-level-2 { border-left-color: #985419; background: #fff7eb; }
+.hsn-conflict-level-2 .hsn-conflict-badge { background: #ffe6c8; color: #6e380e; }
+.hsn-food-conflict a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+    .hsn-profile-choice-grid, .hsn-medication-filters { grid-template-columns: 1fr; }
+    .hsn-profile-choice-group .hsn-profile-option-list { max-height: 11rem; }
+}

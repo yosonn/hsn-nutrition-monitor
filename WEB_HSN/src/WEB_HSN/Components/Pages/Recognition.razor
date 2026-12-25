@@ -1,0 +1,382 @@
+@page "/recognition"
+@using WEB_HSN.Services.Hsn
+@inject IHsnService HsnService
+@inject NavigationManager NavManager
+@inject IDialogService DialogService
+@inject FoodRecognitionState State
+@inject ExpoPickup Pickup
+@implements IDisposable
+
+<div class="hsn-page hsn-recognition">
+    <header class="hsn-page-heading">
+        <h1>影像辨識</h1>
+    </header>
+
+    @if (!string.IsNullOrEmpty(State.ErrorMessage))
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-4">@State.ErrorMessage</MudAlert>
+    }
+
+    @if (State.Status == RecognitionStatus.Analyzing)
+    {
+        <div class="hsn-surface hsn-panel hsn-recognition-progress" role="status">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+            <h2>正在辨識餐點</h2>
+            <MudText Typo="Typo.body2">可以先切換頁面，辨識完成後會通知您。</MudText>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Reset">取消辨識</MudButton>
+            @if (!string.IsNullOrEmpty(State.PreviewImage))
+            {
+                <MudImage Src="@State.PreviewImage" Width="120" Height="120" ObjectFit="ObjectFit.Cover" Class="rounded-lg mt-8 shadow-sm" />
+            }
+        </div>
+    }
+    else if (State.Status is RecognitionStatus.ReadyToEdit or RecognitionStatus.Saving)
+    {
+        <div class="hsn-recognition-review">
+            @if (!string.IsNullOrEmpty(State.PreviewImage))
+            {
+                <figure class="hsn-surface hsn-panel hsn-recognition-image">
+                    <img src="@State.PreviewImage" alt="本次上傳的餐點照片" />
+                </figure>
+            }
+            <section class="hsn-surface hsn-panel">
+                <h2 class="mb-1">AI 初步辨識結果</h2>
+                <MudText Typo="Typo.body2" Class="hsn-muted mb-4">@(State.IsTransferred
+                    ? "已帶入手機的原始辨識結果。提醒與分析會套用目前帳號的設定。"
+                    : "可直接儲存，也可修改餐名、份量或營養。")</MudText>
+                <div aria-live="polite">
+                    @if (DisplayedConflicts is { Length: > 0 } hits)
+                    {
+                        <h3 class="mb-1">飲食衝突警示</h3>
+                        <FoodConflictList Items="hits" />
+                    }
+                    else if (!_checkingDraft && DisplayedConflicts is null)
+                    {
+                        <p class="hsn-muted">目前無法比對飲食衝突。</p>
+                    }
+                </div>
+
+                <MudGrid Spacing="3">
+                    <MudItem xs="12" sm="6">
+                        <MudDatePicker Label="記錄日期" @bind-Date="State.RecordDate"
+                                       Variant="Variant.Outlined" DateFormat="yyyy/MM/dd"
+                                       AdornmentColor="Color.Primary" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudSelect T="string" Label="餐別" @bind-Value="State.MealType" Variant="Variant.Outlined">
+                            @foreach (var mt in new[] { "早餐", "午餐", "晚餐", "點心", "宵夜" })
+                            {
+                                <MudSelectItem Value="@mt">@mt</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudTextField Label="餐點名稱" @bind-Value="State.DisplayMealName" @bind-Value:after="CheckDraftAsync" Immediate="true" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <div class="weight-field">
+                            <MudNumericField T="decimal?" Label="食物重量 (g)" @bind-Value="State.FoodWeight"
+                                             Variant="Variant.Outlined" Min="0" Step="10m"
+                                             Placeholder="例如 300" />
+                        </div>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudTextField Label="辨識食材（可手動修改/新增）" @bind-Value="State.DisplayIngredients" @bind-Value:after="CheckDraftAsync"
+                                      Variant="Variant.Outlined" Lines="2" Immediate="true"
+                                      HelperText="以逗號分隔多項食材" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudText Typo="Typo.subtitle1">營養估算</MudText>
+                        @if (State.FoodDescriptionChanged)
+                        {
+                            <MudText Typo="Typo.body2">儲存時會依修改後的餐點重算留白的欄位。</MudText>
+                        }
+                        else if (!string.IsNullOrWhiteSpace(PreviewNutrition?.Note))
+                        {
+                            <MudText Typo="Typo.body2" Class="hsn-muted">@TaiwanFoodDisplay.Text(PreviewNutrition.Note)</MudText>
+                        }
+                    </MudItem>
+                    <MudItem xs="6" sm="4"><MudNumericField Class="hsn-estimate-input" HideSpinButtons="true" Label="熱量 (kcal)" T="decimal?" @bind-Value="State.Calories" Placeholder="@State.PreviewValue(PreviewNutrition?.Calories)" ShrinkLabel="true" Min="0" /></MudItem>
+                    <MudItem xs="6" sm="4"><MudNumericField Class="hsn-estimate-input" HideSpinButtons="true" Label="蛋白質 (g)" T="decimal?" @bind-Value="State.Protein" Placeholder="@State.PreviewValue(PreviewNutrition?.Protein)" ShrinkLabel="true" Min="0" /></MudItem>
+                    <MudItem xs="6" sm="4"><MudNumericField Class="hsn-estimate-input" HideSpinButtons="true" Label="碳水化合物 (g)" T="decimal?" @bind-Value="State.Carbs" Placeholder="@State.PreviewValue(PreviewNutrition?.Carbs)" ShrinkLabel="true" Min="0" /></MudItem>
+                    <MudItem xs="6" sm="4"><MudNumericField Class="hsn-estimate-input" HideSpinButtons="true" Label="脂肪 (g)" T="decimal?" @bind-Value="State.Fat" Placeholder="@State.PreviewValue(PreviewNutrition?.Fat)" ShrinkLabel="true" Min="0" /></MudItem>
+                    <MudItem xs="6" sm="4"><MudNumericField Class="hsn-estimate-input" HideSpinButtons="true" Label="鈉 (mg)" T="decimal?" @bind-Value="State.Sodium" Placeholder="@State.PreviewValue(PreviewNutrition?.Sodium)" ShrinkLabel="true" Min="0" /></MudItem>
+                    <MudItem xs="6" sm="4"><MudNumericField Class="hsn-estimate-input" HideSpinButtons="true" Label="膳食纖維 (g)" T="decimal?" @bind-Value="State.Fiber" Placeholder="@State.PreviewValue(PreviewNutrition?.Fiber)" ShrinkLabel="true" Min="0" /></MudItem>
+                    <MudItem xs="12">
+                        <MudTextField Label="備註 / 補充資訊" Placeholder="例如：半糖、去冰、少油"
+                                      @bind-Value="State.Notes" Variant="Variant.Outlined" Lines="3" />
+                    </MudItem>
+                </MudGrid>
+                <div class="hsn-recognition-actions hsn-actions">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Reset" Disabled="@State.IsBusy">取消重拍</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Confirm"
+                               Disabled="@(State.IsBusy || _confirmingWeight)" EndIcon="@(State.IsBusy ? Icons.Material.Filled.HourglassTop : null)">
+                        @(State.Status == RecognitionStatus.Saving ? "儲存中..." : "確認並儲存")
+                    </MudButton>
+                </div>
+            </section>
+        </div>
+    }
+    else if (State.Status == RecognitionStatus.Success)
+    {
+        <MudCard Elevation="3" Class="rounded-xl pa-6" Style="max-width:600px; margin-left:auto; margin-right:auto;">
+            <div class="text-center mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Large" />
+                <MudText Typo="Typo.h5" Style="font-weight:bold;" Class="mt-3 mb-2">紀錄成功！</MudText>
+                @if (State.AlreadySaved)
+                {
+                    <MudText Typo="Typo.body2">已找到先前儲存的餐點。要調整內容，可開啟原紀錄修改。</MudText>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Style="color:#616161;">
+                        您已在 <b>@(State.RecordDate?.ToString("yyyy-MM-dd"))</b> 的
+                        <b>@State.MealType</b> 新增這筆餐點。
+                    </MudText>
+                }
+            </div>
+
+            @if (!State.AlreadySaved)
+            {
+                <MudPaper Class="pa-4 mb-2 rounded-lg" Elevation="0" Style="border:1px solid #e0e0e0;">
+                <MudText Typo="Typo.subtitle2" Class="mb-3 text-center" Color="Color.Primary">本次上傳：</MudText>
+                <div class="d-flex align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Primary" Size="Size.Small" Class="mr-2 flex-shrink-0" />
+                    <MudText Typo="Typo.body1">
+                        @TaiwanFoodDisplay.Text(State.MealName)
+                        @if (State.CaloriesDisplay != "--")
+                        {
+                            <span style="color:#757575; font-size:0.9em;"> (@State.CaloriesDisplay kcal)</span>
+                        }
+                    </MudText>
+                </div>
+                </MudPaper>
+            }
+
+            <MudStack Spacing="2" Class="mt-6">
+                @if (State.SavedLogId is { } logId)
+                {
+                    <MudButton Href="@($"/meal/{logId}/{State.RecordDate ?? DateTime.Today:yyyy-MM-dd}")"
+                               Color="Color.Primary" Variant="Variant.Outlined">
+                        @(State.MealAnalysisQueued == true ? "查看餐點與背景分析" : "查看餐點")
+                    </MudButton>
+                }
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true" OnClick="Reset">
+                    繼續拍照（下一道菜）
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" FullWidth="true"
+                           OnClick="@(() => NavManager.NavigateTo($"/diet-log/{State.RecordDate?.ToString("yyyy-MM-dd")}"))">
+                    查看本日餐點總覽
+                </MudButton>
+            </MudStack>
+        </MudCard>
+    }
+    else
+    {
+        @if (Pickup.Enabled)
+        {
+            <section class="hsn-surface hsn-panel mb-4" aria-label="手機取件">
+                <h2 class="mb-2">接收手機辨識結果</h2>
+                <p class="hsn-muted mb-3">輸入手機上的六位取件碼，只接收已同意分享的餐點。確認後才會存入目前帳號。</p>
+                <div class="d-flex flex-wrap align-center gap-3">
+                    <MudTextField T="string" Label="取件碼" MaxLength="6" @bind-Value="_pickupCode" Disabled="@(_receiving || _pending != null)"
+                        Variant="Variant.Outlined" Immediate="true" Margin="Margin.Dense" InputMode="InputMode.numeric"
+                        UserAttributes="@(new Dictionary<string,object> { ["autocomplete"]="off", ["aria-label"]="取件碼" })" />
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Receive" Disabled="@_receiving">
+                        @(_receiving ? "取件中…" : _pending is null ? "接收辨識結果" : "重新比對飲食警示")
+                    </MudButton>
+                    @if (_pending != null)
+                    {
+                        <MudButton Disabled="@_receiving" OnClick="CancelPickup">取消取件</MudButton>
+                    }
+                </div>
+                <p class="mt-2" role="status">@_pickupNotice</p>
+            </section>
+        }
+        @if (!_receiving && _pending is null)
+        {
+        <section class="hsn-surface hsn-panel hsn-recognition-upload">
+            <div class="hsn-recognition-upload-title">
+                <MudIcon Icon="@Icons.Material.Filled.CloudUpload" Size="Size.Large" Color="Color.Primary" />
+                <div>
+                    <h2>上傳食物照片</h2>
+                    <p>讓餐點、配菜和飲料一起入鏡。</p>
+                </div>
+            </div>
+            <div class="hsn-actions">
+                <div class="hsn-file-control">
+                    <InputFile id="galleryInput" accept="image/*" OnChange="HandleImageUpload" class="hsn-file-input"
+                               aria-label="從相簿選擇食物照片" />
+                    <MudButton HtmlTag="label" for="galleryInput" Variant="Variant.Outlined" Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.PhotoLibrary" FullWidth="true">相簿</MudButton>
+                </div>
+                <div class="hsn-file-control">
+                    <InputFile id="cameraInput" accept="image/*" capture="environment" OnChange="HandleImageUpload" class="hsn-file-input"
+                               aria-label="使用相機拍攝食物照片" />
+                    <MudButton HtmlTag="label" for="cameraInput" Variant="Variant.Filled" Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.CameraAlt" FullWidth="true">相機</MudButton>
+                </div>
+            </div>
+        </section>
+        }
+    }
+</div>
+
+@code {
+    private bool _receiving;
+    private string _pickupCode="", _pickupNotice="";
+    private ExpoPickup.Receipt? _pending;
+    private void CancelPickup() { _pending=null; _pickupCode=""; _pickupNotice=""; }
+    private async Task Receive()
+    {
+        if (_receiving || !Pickup.Enabled || State.Status is not (RecognitionStatus.Idle or RecognitionStatus.Error)) return;
+        if (_pending is null && (_pickupCode?.Length!=6 || !_pickupCode.All(char.IsAsciiDigit)))
+        { _pickupNotice="請輸入六位數字。"; return; }
+        if (string.IsNullOrWhiteSpace(AuthInfo?.AccessToken)) { _pickupNotice="請先登入桌機帳號。"; return; }
+        _receiving=true;
+        _pickupNotice="";
+        try
+        {
+            _pending ??= await Pickup.CollectAsync(_pickupCode!, AuthInfo.AccessToken);
+            if (_pending is null) { _pickupNotice="代碼錯誤、已取件或已過期。"; return; }
+            var analysis=_pending.Data.Analysis!;
+            var conflicts=await HsnService.CheckFoodSafetyAsync(new FoodSafetyCheck(analysis.FoodName!,string.Join("、",analysis.Ingredients!)));
+            if (conflicts is null) { _pickupNotice="飲食警示暫時無法比對，請重試。"; return; }
+            _pending.Data.FoodConflicts=conflicts;
+            ClearDraftCheck();
+            State.UseExpoResult(_pending, DetermineMealType(DateTime.Now));
+            CancelPickup();
+        }
+        catch (PickupBusyException)
+        {
+            _pickupNotice="取件次數較多，請稍後用同一組有效代碼再試。";
+        }
+        catch (Exception)
+        {
+            _pickupNotice=_pending==null ? "無法取件，請檢查登入狀態和控制台連線。" : "飲食警示暫時無法比對，請重試。";
+        }
+        finally { _receiving=false; _pickupCode=""; }
+    }
+    private GpuNutritionDto? PreviewNutrition => State.Result?.Data?.Analysis?.Nutrition;
+    private int _draftCheck;
+    private bool _checkingDraft;
+    private bool _confirmingWeight;
+    private FoodConflict[]? _draftConflicts;
+    private FoodConflict[]? DisplayedConflicts => State.FoodDescriptionChanged
+        ? _draftConflicts : State.Result?.Data?.FoodConflicts;
+    [CascadingParameter] public RequestAuthInfo? AuthInfo { get; set; }
+
+    protected override void OnInitialized()
+    {
+        // 訂閱跨頁面狀態服務：背景辨識/儲存完成時即時更新本頁
+        State.OnChange += HandleStateChanged;
+
+        // 進入拍照頁即關閉「辨識完成」的常駐通知
+        State.DismissReadyNotification();
+
+        // 上一筆已儲存完成後若離開再回到本頁，重設回預設上傳頁（相簿/拍照），
+        // 而非停留在「紀錄成功」畫面。辨識中/待編輯等狀態則保留以利跨頁接續。
+        if (State.Status == RecognitionStatus.Success)
+        {
+            State.Reset();
+        }
+    }
+
+    private async void HandleStateChanged()
+    {
+        // 背景工作可能在非 UI 執行緒完成，需 marshalling 回 renderer
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleImageUpload(InputFileChangeEventArgs e)
+    {
+        ClearDraftCheck();
+        try
+        {
+            var file = e.File;
+            var photo = await BrowserMealPhoto.ReadAsync(file, preserveOriginal: true);
+            var previewImage = $"data:{photo.ContentType};base64,{Convert.ToBase64String(photo.Bytes)}";
+
+            var employeeId = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId ?? "";
+            var mealType = DetermineMealType(DateTime.Now);
+
+            // 交給狀態服務背景辨識；本元件即便被銷毀，辨識仍會在 circuit 內持續執行
+            State.StartRecognition(photo.Bytes, file.Name, previewImage, employeeId, mealType, photo.Original);
+        }
+        catch (Exception)
+        {
+            await DialogService.ShowMessageBoxAsync("照片無法讀取", "請重新選取 JPG、PNG 或 WebP 照片。");
+        }
+    }
+
+    private async Task Confirm()
+    {
+        if (_confirmingWeight || State.Status != RecognitionStatus.ReadyToEdit) return;
+        if (State.FoodWeight == null)
+        {
+            _confirmingWeight = true;
+            try
+            {
+                var parameters = new DialogParameters
+                {
+                    { "Message", "您尚未填寫食物重量，要將重量留空並儲存嗎？" },
+                    { "ConfirmText", "保留未知重量" },
+                    { "CancelText", "返回填寫" }
+                };
+                var dialog = await DialogService.ShowAsync<ConfirmDialog>("提醒", parameters);
+                var result = await dialog.Result;
+                if (result is not { Canceled: false, Data: true }) return;
+            }
+            finally
+            {
+                _confirmingWeight = false;
+            }
+        }
+
+        var employeeId = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId ?? "";
+        State.StartSave(employeeId, AuthInfo?.RequestUserName);
+    }
+
+    private async Task CheckDraftAsync()
+    {
+        ClearDraftCheck();
+        if (!State.FoodDescriptionChanged) return;
+        _checkingDraft = true;
+        var requestId = _draftCheck;
+        var query = new FoodSafetyCheck(State.MealName, State.Ingredients);
+        await Task.Delay(300);
+        if (requestId != _draftCheck) return;
+        var result = await HsnService.CheckFoodSafetyAsync(query);
+        if (requestId != _draftCheck) return;
+        _draftConflicts = result;
+        _checkingDraft = false;
+    }
+
+    private void ClearDraftCheck()
+    {
+        _draftCheck++;
+        _draftConflicts = null;
+        _checkingDraft = false;
+    }
+
+    private void Reset()
+    {
+        ClearDraftCheck();
+        State.Reset();
+    }
+
+    private static string DetermineMealType(DateTime time) => time.Hour switch
+    {
+        >= 4 and < 10 => "早餐",
+        >= 10 and < 14 => "午餐",
+        >= 14 and < 16 => "點心",
+        >= 16 and < 20 => "晚餐",
+        _ => "宵夜"
+    };
+
+    public void Dispose()
+    {
+        ClearDraftCheck();
+        State.OnChange -= HandleStateChanged;
+    }
+}

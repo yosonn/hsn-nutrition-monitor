@@ -1,0 +1,55 @@
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@inherits ComponentBase
+
+@code {
+
+    #region ShouldRender
+
+    protected bool shouldRender { get; set; } = true;
+
+    protected override bool ShouldRender() => shouldRender;
+
+    #endregion
+
+    #region Authentication & Authorization
+
+    [CascadingParameter]
+    public virtual RequestAuthInfo? AuthInfo { get; set; }
+
+    #endregion
+
+    #region Navigation
+
+    protected void RedirectPage(string path, bool forceLoad = false)
+    {
+        Navigation.NavigateTo(path, forceLoad);
+    }
+
+    #endregion
+
+    #region ErrorBoundary
+
+    protected async Task ThrowExceptionToErrorBoundary(Exception ex)
+    {
+        await DispatchExceptionAsync(ex);
+    }
+
+    #endregion
+
+    #region JSRuntime Extension
+
+    protected async Task OpenNewTab(string? url)
+    {
+        if (!string.IsNullOrEmpty(url))
+            await JSRuntime.InvokeVoidAsync("open", url, "_blank");
+    }
+
+    protected async Task<int> GetElementHeightByIdAsync(string elementId)
+    {
+        return await JSRuntime.InvokeAsync<int>("GetElementHeight", elementId);
+    }
+
+    #endregion
+
+}

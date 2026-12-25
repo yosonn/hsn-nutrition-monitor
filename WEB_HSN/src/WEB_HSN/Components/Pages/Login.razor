@@ -1,0 +1,102 @@
+@page "/login"
+@attribute [ExcludeFromInteractiveRouting]
+@layout EmptyLayout
+@using Microsoft.AspNetCore.WebUtilities
+@using WEB_HSN.Components.Layout
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-16">
+    <MudCard Elevation="4" Class="px-4 py-8">
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudText Typo="Typo.h4" Align="Align.Center">居家智慧營養監測系統</MudText>
+                <MudText Typo="Typo.subtitle1" Align="Align.Center" Class="mt-2 text-muted">@((isRegisterMode ? "新使用者註冊" : "使用者登入"))</MudText>
+            </CardHeaderContent>
+        </MudCardHeader>
+        <MudCardContent>
+            @if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                <MudAlert Severity="Severity.Error" Class="mb-4">@ErrorMessage</MudAlert>
+            }
+
+            @* 表單以原生 POST 送出：登入必須在 Blazor circuit 建立前寫入驗證 Cookie *@
+            <form action="@(isRegisterMode ? "/api/auth/register" : "/api/auth/login")" method="post">
+                <AntiforgeryToken />
+                @* 表單欄位名維持 employeeId：需與 Program.cs 的 [FromForm] 參數一致，僅顯示文字改為對外用語 *@
+                <div class="mb-3">
+                    <label for="login-account" class="form-label" style="font-weight:bold;">使用者帳號</label>
+                    <input id="login-account" type="text" class="form-control form-control-lg" name="employeeId"
+                           placeholder="請輸入帳號" autocomplete="username" required />
+                    @if (isRegisterMode)
+                    {
+                        <div class="form-text">限本機使用，請用虛構資料。帳號 3 至 50 個字元，註冊後不可變更。</div>
+                    }
+                </div>
+
+                @if (isRegisterMode)
+                {
+                    <div class="mb-3">
+                        <label for="login-name" class="form-label" style="font-weight:bold;">使用者姓名</label>
+                        <input id="login-name" type="text" class="form-control form-control-lg" name="userName"
+                               placeholder="請用暱稱，勿填真實姓名" required />
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label for="login-password" class="form-label" style="font-weight:bold;">密碼</label>
+                    <input id="login-password" type="password" class="form-control form-control-lg" name="password"
+                           placeholder="請輸入密碼"
+                           autocomplete="@(isRegisterMode ? "new-password" : "current-password")" required />
+                    @if (isRegisterMode)
+                    {
+                        <div class="form-text">至少 8 個字元，且需同時包含英文字母與數字。</div>
+                    }
+                </div>
+
+                @if (isRegisterMode)
+                {
+                    <div class="mb-3">
+                        <label for="login-confirm" class="form-label" style="font-weight:bold;">確認密碼</label>
+                        <input id="login-confirm" type="password" class="form-control form-control-lg" name="confirmPassword"
+                               placeholder="請再次輸入密碼" autocomplete="new-password" required />
+                    </div>
+                }
+
+                <div class="mt-6">
+                    <button type="submit" class="btn btn-primary btn-lg w-100" style="background-color: #009688; border-color: #009688;">
+                        @(isRegisterMode ? "確認註冊並登入" : "登入")
+                    </button>
+                </div>
+            </form>
+        </MudCardContent>
+        <MudCardActions Class="justify-center mt-2">
+            <MudLink Href="@(isRegisterMode ? "/login" : "/login?mode=register")" Color="Color.Primary">
+                @(isRegisterMode ? "已有帳號？返回登入" : "還沒有帳號嗎？點我註冊")
+            </MudLink>
+        </MudCardActions>
+    </MudCard>
+</MudContainer>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? Error { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Mode { get; set; }
+
+    private string? ErrorMessage { get; set; }
+    private bool isRegisterMode = false;
+
+    protected override void OnParametersSet()
+    {
+        // 後端已回傳可直接顯示的訊息；保留舊代碼對照以相容既有連結
+        ErrorMessage = Error switch
+        {
+            null or "" => null,
+            "InvalidEmployeeId" => "查無此帳號，請確認輸入是否正確，或前往「註冊新帳號」。",
+            "MissingFields" => "請完整填寫所有註冊資料。",
+            _ => Error
+        };
+
+        isRegisterMode = string.Equals(Mode, "register", StringComparison.OrdinalIgnoreCase);
+    }
+}

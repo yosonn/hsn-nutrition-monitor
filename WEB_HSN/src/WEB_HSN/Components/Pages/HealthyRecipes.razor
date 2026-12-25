@@ -1,0 +1,192 @@
+@page "/healthy-recipes"
+@implements IDisposable
+@inject IHsnService HsnService
+@inject ISnackbar Snackbar
+
+<div class="hsn-page">
+    <header class="hsn-page-heading">
+        <div><h1>個人化健康食譜</h1><p>依你的飲食設定挑菜色，看看怎麼煮、怎麼點。</p></div>
+        <MudButton Href="/profile" Color="Color.Primary" Variant="Variant.Text">查看飲食設定</MudButton>
+    </header>
+
+    <section class="hsn-surface hsn-panel hsn-section" aria-labelledby="recipe-options">
+        <h2 id="recipe-options" class="mb-3">想怎麼準備這一餐？</h2>
+        <div class="hsn-recipe-options">
+            <MudSelect T="string" @bind-Value="_mealType" Label="餐別" Variant="Variant.Outlined">
+                @foreach (var value in new[] { "早餐", "午餐", "晚餐", "點心", "宵夜" })
+                {
+                    <MudSelectItem Value="@value">@value</MudSelectItem>
+                }
+            </MudSelect>
+            <MudSelect T="string" @bind-Value="_source" Label="取得方式" Variant="Variant.Outlined">
+                <MudSelectItem Value='@("self_cook")'>自煮</MudSelectItem>
+                <MudSelectItem Value='@("eat_out")'>外食</MudSelectItem>
+                <MudSelectItem Value='@("convenience_store")'>便利商店</MudSelectItem>
+            </MudSelect>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(_busy || HasActiveJob)" OnClick="QueueAsync"
+                       StartIcon="@Icons.Material.Outlined.Restaurant">
+                @(_busy ? "排入中…" : HasActiveJob ? "正在整理…" : "找餐點搭配")
+            </MudButton>
+        </div>
+        <details class="hsn-recipe-plan" open="@_showPlan">
+            <summary>使用照護團隊確認可用的食材</summary>
+            <p class="hsn-muted">只勾選你已確認的食材，也能直接輸入。系統會再比對用藥、過敏與飲食禁忌。</p>
+            <div class="hsn-food-choices" role="group" aria-label="已確認的食材">
+                @foreach (var food in PlanSuggestions)
+                {
+                    var selected = PlanValues().Contains(food, StringComparer.Ordinal);
+                    <button type="button" class="hsn-food-choice" aria-pressed="@(selected ? "true" : "false")"
+                            disabled="@(_busy || HasActiveJob || (!selected && PlanValues().Length >= 8))" @onclick="() => ChangeFood(food)">
+                        @if (selected) { <span aria-hidden="true">✓ </span> }@food
+                    </button>
+                }
+            </div>
+            <MudTextField T="string" @bind-Value="_carePlan" Label="可用食材" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                          MaxLength="200" HelperText="用頓號或逗號分開，最多八項。" />
+        </details>
+    </section>
+
+    <section aria-live="polite">
+        @if (_loading || HasActiveJob)
+        {
+            <div class="hsn-surface hsn-panel">
+                <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+                <p class="hsn-empty mb-0">@(_loading ? "載入上一次的食譜…" : "正在比對食材與飲食條件。")</p>
+            </div>
+        }
+        else if (_job is { Status: "succeeded" } job && job.RecipeCards.Count > 0)
+        {
+            <div class="hsn-section-heading">
+                <h2>@TaiwanFoodDisplay.Text(job.SummaryText)</h2>
+                @if (job.RecipeCards.Any(c => c.Ingredients.Count > 0))
+                {
+                    <span class="hsn-muted">@job.RecipeCards.Count 道搭配</span>
+                }
+                <AnalysisModeInfo Job="job" />
+            </div>
+            @if (!string.IsNullOrWhiteSpace(job.RecipeNote))
+            {
+                <p class="hsn-recipe-note">@TaiwanFoodDisplay.Text(job.RecipeNote)</p>
+                @if (job.RecipeCautions.Count == 0) { <AiHealthNotice /> }
+            }
+            <div class="hsn-recipe-grid">
+                @foreach (var card in job.RecipeCards)
+                {
+                    <article class="hsn-surface hsn-panel hsn-recipe-card">
+                        <div class="hsn-recipe-method">
+                            @(card.Ingredients.Count == 0 ? "備餐示例" : job.SummaryText?.Contains("外食") == true ? "外食怎麼點" : job.SummaryText?.Contains("便利商店") == true ? "超商怎麼搭" : "在家怎麼做")
+                        </div>
+                        <h3>@TaiwanFoodDisplay.Text(card.Title)</h3>
+                        @if (card.Ingredients.Count > 0)
+                        {
+                            <ul class="hsn-ingredients" aria-label="食材">
+                                @foreach (var ingredient in card.Ingredients) { <li>@TaiwanFoodDisplay.Text(ingredient)</li> }
+                            </ul>
+                        }
+                        <ol class="hsn-recipe-steps">
+                            @foreach (var step in card.Steps) { <li>@TaiwanFoodDisplay.Text(step)</li> }
+                        </ol>
+                    </article>
+                }
+            </div>
+            <a href="/health-education" class="hsn-source-link hsn-recipe-education">查看飲食與備餐衛教 →</a>
+        }
+        else if (_job is { Status: "succeeded", ReportText: { Length: > 0 } report } && !report.Contains("目前缺少可確認的個人飲食條件", StringComparison.Ordinal))
+        {
+            <div class="hsn-surface hsn-panel hsn-report">@NutritionReportMarkup.Render(report)</div>
+            @if (_job.RecipeCautions.Count == 0) { <AiHealthNotice /> }
+        }
+        else
+        {
+            <div class="hsn-surface hsn-panel hsn-recipe-empty">
+                <MudIcon Icon="@Icons.Material.Outlined.Restaurant" />
+                @if (_job is { Status: "failed" or "cancelled", ErrorCode: not "stale_context" })
+                {
+                    <p>@(AiJobPresentationPolicy.SafeError(_job.ErrorCode) ?? "這次食譜工作已結束，可重新找搭配。")</p>
+                }
+                else
+                {
+                    <p>選擇餐別與取得方式，再按「找餐點搭配」。</p>
+                }
+                @if (_job is not null) { <a href="/jobs" class="hsn-source-link">查看工作狀態</a> }
+            </div>
+        }
+    </section>
+    @if (_job is { Status: "succeeded", RecipeCautions.Count: > 0 } result)
+    {
+        <section class="hsn-section mt-4" aria-labelledby="recipe-medication-cautions">
+            <h2 id="recipe-medication-cautions">食譜用藥提醒</h2>
+            @if (result.RecipeCautions.Any(item => item.Action == "timing"))
+            {
+                <p class="hsn-muted">這次搭配先避開了需要配合服藥時間的食材。</p>
+            }
+            <FoodConflictList Items="result.RecipeCautions" />
+        </section>
+    }
+</div>
+
+@code {
+    private string _mealType = "晚餐";
+    private string _source = "self_cook";
+    private string _carePlan = "";
+    private static readonly string[] PlanSuggestions = ["白飯", "地瓜", "米粉", "雞胸肉", "板豆腐", "鮭魚", "雞蛋", "高麗菜", "紅蘿蔔", "花椰菜", "香菇", "南瓜"];
+    private string[] PlanValues() => _carePlan.Split(['、', '，', ',', '\n', '\r'],
+        StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal).ToArray();
+    private void ChangeFood(string food)
+    {
+        var values = PlanValues().ToList();
+        if (!values.Remove(food) && values.Count < 8) values.Add(food);
+        _carePlan = string.Join("、", values);
+    }
+    private AiJobDto? _job;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _showPlan;
+    private readonly CancellationTokenSource _jobTracking = new();
+    private bool HasActiveJob => _job?.Status is "queued" or "running";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var jobs = await HsnService.GetAiJobsAsync(limit: 1, jobType: "healthy_recipe_recommendation");
+            _job = jobs.FirstOrDefault();
+            if (_job?.ReportText?.Contains("目前缺少可確認的個人飲食條件", StringComparison.Ordinal) == true ||
+                _job is { RecipeCards.Count: > 0 } && _job.RecipeCards.All(c => c.Ingredients.Count == 0)) _showPlan = true;
+            if (HasActiveJob) _ = TrackAsync(_job!.JobId);
+        }
+        finally { _loading = false; }
+    }
+
+    private async Task QueueAsync()
+    {
+        if (_busy || HasActiveJob) return;
+        _busy = true;
+        try
+        {
+            var foods = PlanValues();
+            if (foods.Length > 8)
+            {
+                Snackbar.Add("一次最多搭配 8 項食材，請先減少項目。", Severity.Info);
+                return;
+            }
+            var job = await HsnService.QueueHealthyRecipeAsync(_mealType, _source, foods);
+            if (job is null) Snackbar.Add("目前無法建立食譜工作。", Severity.Warning);
+            else { _job = job; _ = TrackAsync(job.JobId); }
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task TrackAsync(Guid id)
+    {
+        var latest = await AiJobPolling.WaitAsync(HsnService, id, _jobTracking.Token);
+        if (latest is not null && _job?.JobId == id)
+        {
+            _job = latest;
+            if (latest.RecipeCards.Count > 0 && latest.RecipeCards.All(card => card.Ingredients.Count == 0)) _showPlan = true;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose() { _jobTracking.Cancel(); _jobTracking.Dispose(); }
+}

@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>發表控制台 · HSN</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script></head><body>
+<header><div class="wrap"><div class="brand"><span class="mark">HSN</span><b>居家智慧營養監測系統</b></div><span class="lock">僅桌機可操作</span></div></header>
+<main class="wrap">
+<div class="head"><h1>發表控制台</h1><div role="status" id="status">正在確認服務…</div></div>
+<div class="layout"><div class="primary">
+<section class="hero">
+<svg viewBox="0 0 216 200" fill="none" aria-hidden="true">
+<circle cx="112" cy="96" r="87" fill="#eef7e5"/><ellipse cx="110" cy="154" rx="77" ry="10" fill="#c0ddc8"/>
+<path d="M123 81Q116 46 191 26Q180 88 123 81" fill="#6aae68"/><path d="M132 79L171 47" stroke="#408048" stroke-width="3"/>
+<path d="M29 103 Q19 78 43 74 Q47 41 76 56 Q94 36 110 51 Q132 48 137 67 Q156 73 158 99Z" fill="white" stroke="#d5e4d6" stroke-width="2"/>
+<circle cx="60" cy="88" r="21" fill="#fb985c"/><circle cx="96" cy="89" r="16" fill="#ffc750"/>
+<path d="M130 99l-8 -20m2 13 18 -16" stroke="#73a75f" stroke-width="9"/>
+<g fill="#409362"><circle cx="126" cy="69" r="15"/><circle cx="111" cy="74" r="11"/><circle cx="143" cy="76" r="12"/></g>
+<path d="M161 93l32-66m-25 68 36-62" stroke="#ab663c" stroke-width="5" stroke-linecap="round"/>
+<rect x="85" y="144" width="50" height="13" rx="5" fill="#08483e"/><path d="M25 94H192Q182 153 110 153T25 94Z" fill="#137965"/><path d="M24 96H192" stroke="#08483e" stroke-width="8" stroke-linecap="round"/>
+<path d="M91 122h11l5-10 5 18 6-12 4 4h10" stroke="#fff" stroke-linejoin="round" stroke-width="3"/>
+<path d="M36 26v18m-9-9h18m98-23v12m-6-6h12" stroke="#eca149" stroke-width="4" stroke-linecap="round"/></svg>
+<h2>拍照辨識與營養分析</h2><p>免登入可試算一餐。記錄多餐、追蹤飲食或取件，請登入完整 HSN。</p>
+<div class="buttons"><a class="button" href="http://127.0.0.1:5088/" target="_blank" rel="noopener">開啟一餐體驗　↗</a><a class="button light" id="full" href="http://127.0.0.1:15905/" target="_blank" rel="noopener">完整 HSN　↗</a></div></section>
+<section><div class="section"><h2>辨識佇列</h2><span id="busy">等待連線</span></div>
+<div class="metrics"><div>處理中<b id="running">—</b></div><div>等候中<b id="waiting">—</b></div><div>已完成<b id="done">—</b></div><div>上次耗時<b id="timing">—</b></div></div>
+<small id="failed"></small></section>
+<section><div class="section"><h2>本機服務</h2><small id="check"></small></div>
+<div class="services" id="services"></div>
+<p class="muted">體驗日誌暫存 10 分鐘，換人前請按「結束體驗」。完整 HSN 只用虛構資料，儲存後自動分析單餐，整日分析須手動啟動。</p></section>
+</div>
+<section class="lane"><div class="section"><h2>手機體驗</h2><span id="mode">未連線</span></div>
+<div class="frame" id="frame"><img id="join" alt="掃描開啟一餐體驗" hidden><div id="standby">
+<svg width="76" height="76" viewBox="0 0 68 68" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="18" y="3" width="32" height="60" rx="6"/><path d="M30 9h8M31 55h6M25 28q9-9 18 0m-14 5q5-5 10 0" stroke-linecap="round"/><circle cx="34" cy="39" r="1"/></svg>
+<h3 id="state">準備中</h3><p id="desc"></p></div></div>
+<p id="address"></p><p id="warning" hidden>區網 HTTP 沒有加密，僅供現場展示餐點。請勿傳送個資與私人照片。</p>
+<div class="buttons" id="controls" hidden><button id="toggle">開放掃碼</button><button class="light" id="large" disabled>放大 QR</button></div>
+<button id="clear" class="text" hidden>結束所有手機體驗並清除結果</button>
+<details id="pickup" open><summary>接收手機辨識結果</summary>
+<p>登入本機的虛構帳號，在「拍照上傳」輸入手機的六位取件碼，核對原始辨識結果。</p>
+<a class="button light" id="import" href="http://127.0.0.1:15905/recognition" target="_blank" rel="noopener">前往 HSN 取件</a>
+<p>確認後才寫入日誌。單餐與整日分析會套用登入帳號的個人設定。</p></details><details id="setup"><summary>如何使用區域網路？</summary><p>請先完成展場主機和 HTTPS 設定，再讓手機連上同一個區域網路，掃描工作人員螢幕上的體驗碼。</p></details>
+<details id="wifi"><summary>製作展示 Wi-Fi 連線碼</summary><p>僅輸入臨時展示用的 WPA2 網路資料。不要輸入家用或路由器管理密碼。</p><label>展示 Wi-Fi 名稱<input id="ssid" maxlength="32" autocomplete="off"></label><label>展示 Wi-Fi 密碼<input id="pass" type="password" maxlength="63" autocomplete="off"></label><button id="make" class="light">產生連線碼</button> <button id="erase" class="text">清除</button><img id="wifiqr" alt="Wi-Fi 連線碼" hidden><small>只在這台桌機產生，重新整理即移除。</small></details>
+<p id="msg" role="alert"></p></section></div>
+<footer><span>辨識與估算可能有誤，健康問題請洽醫療專業人員。</span></footer></main>
+<dialog id="poster"><button class="light" id="close">關閉 ×</button><h2>掃碼辨識餐點</h2><div id="codes"><figure id="first"><figcaption>① 連上展示 Wi-Fi</figcaption><img id="wifiBig" alt="加入展示 Wi-Fi"></figure><figure><figcaption id="last">② 開啟體驗頁</figcaption><img id="joinBig" alt="開始體驗"></figure></div><p>連上後若顯示「沒有網際網路」，請保持連線。</p><p>僅拍展示餐點，請勿上傳私人照片。</p></dialog>
+</body></html>
+
+

@@ -1,0 +1,177 @@
+@page "/alerts"
+@inject IHsnService HsnService
+@inject ISnackbar Snackbar
+
+<div class="hsn-page">
+    <header class="hsn-page-heading">
+        <h1>營養警示</h1>
+        <MudDatePicker Date="@_selectedDate" DateChanged="ChangeDateAsync" Label="警示日期" MaxDate="DateTime.Today"
+                       Variant="Variant.Outlined" DateFormat="yyyy/MM/dd" Margin="Margin.Dense" Disabled="@_busy" Class="hsn-alert-calendar" />
+    </header>
+
+    <section class="hsn-surface hsn-panel hsn-section" aria-labelledby="diet-conflicts-title">
+        <div class="hsn-section-heading">
+            <h2 id="diet-conflicts-title">飲食衝突警示</h2>
+            <small class="hsn-muted">依目前設定比對所選日期的餐點</small>
+            <MudButton Href="/profile#food-safety" Color="Color.Primary" Variant="Variant.Text">管理用藥與飲食設定</MudButton>
+        </div>
+        @if (_loading) { <MudProgressLinear Indeterminate="true" /> }
+        else if (_conflicts is null) { <p role="status">目前無法讀取飲食衝突。</p> }
+        else if (_conflicts.Length == 0) { <p role="status">目前的餐點與設定未比對到已建檔的衝突。</p> }
+        else { <FoodConflictList Items="_conflicts" ShowMeal="true" /> }
+    </section>
+
+    <section class="hsn-surface hsn-panel hsn-section" aria-label="更新警示">
+        <div class="hsn-section-heading">
+            <h2>每日營養目標</h2>
+            <MudButton Href="/profile#nutrition-targets" Color="Color.Primary" Variant="Variant.Text">設定每日目標</MudButton>
+        </div>
+        <div class="hsn-toolbar">
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(_busy || _loading)"
+                       OnClick="@(() => RefreshAsync(false))">
+                日間更新（只檢查上限）
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(_busy || _loading)"
+                       OnClick="@(() => RefreshAsync(true))">
+                已完成當日記錄
+            </MudButton>
+        </div>
+        <p class="hsn-kpi-date">整日記錄完成後，可一起檢查蛋白質及膳食纖維下限。</p>
+    </section>
+
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" />
+    }
+    else if (_alerts is null)
+    {
+        <div class="hsn-surface hsn-panel" role="status">目前無法讀取營養警示，可再次更新。</div>
+    }
+    else if (_alerts.Count == 0)
+    {
+        <div class="hsn-surface hsn-panel">
+            <h2>@(_refreshed ? "這一天沒有觸發警示" : "尚無警示紀錄")</h2>
+            <p class="hsn-kpi-date">@(_hasTargets ? "可更新警示，或查看當日飲食紀錄。" : "在個人檔案設定營養目標後，就能比較攝取量。")</p>
+        </div>
+    }
+    else
+    {
+        <MudStack Spacing="2">
+            @if (_conflicts is not { Length: > 0 } && _alerts.Any(alert => alert.IsActive)) { <AiHealthNotice /> }
+            @foreach (var alert in _alerts)
+            {
+                <div class="hsn-surface hsn-panel hsn-alert-entry @(alert.IsActive ? "is-active" : "")">
+                    <div class="d-flex align-center justify-space-between gap-2 flex-wrap">
+                        <div>
+                            <MudText Typo="Typo.subtitle1" Style="font-weight:bold;">@NutrientLabel(alert.NutrientCode)</MudText>
+                            <MudText Typo="Typo.body2">
+                                @AlertText(alert)
+                            </MudText>
+                        </div>
+                        <div class="d-flex gap-2 align-center">
+                            <MudChip T="string" Size="Size.Small" Color="@(alert.IsActive ? Color.Warning : Color.Default)">
+                                @(alert.IsActive ? (alert.Direction == "max" ? "超過上限" : "未達下限") : "已解除")
+                            </MudChip>
+                            @if (alert.IsActive && !alert.IsRead)
+                            {
+                                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => MarkReadAsync(alert.AlertId))">標記已讀</MudButton>
+                            }
+                            else if (alert.IsRead)
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">已讀</MudText>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </MudStack>
+    }
+</div>
+
+@code {
+    private DateTime? _selectedDate = DateTime.Today;
+    private List<NutritionAlertDto>? _alerts;
+    private FoodConflict[]? _conflicts;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _refreshed;
+    private bool _hasTargets;
+    private int _request;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var targets = HsnService.GetNutritionTargetsAsync();
+        await Task.WhenAll(LoadAsync(), targets);
+        if (targets.Result is { } value)
+            _hasTargets = new[] { value.Calories, value.Protein, value.Carbs, value.Fat, value.Sodium, value.Fiber }.Any(item => item.HasValue);
+    }
+
+    private async Task ChangeDateAsync(DateTime? date)
+    {
+        if (date is null || date.Value.Date > DateTime.Today) return;
+        _selectedDate = date;
+        _refreshed = false;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var id = ++_request;
+        _loading = true;
+        var day = DateOnly.FromDateTime(_selectedDate ?? DateTime.Today);
+        var targets = HsnService.GetNutritionAlertsAsync(_selectedDate, activeOnly: false);
+        var conflicts = HsnService.GetFoodConflictsAsync(new(day));
+        await Task.WhenAll(targets, conflicts);
+        if (id == _request)
+        {
+            _conflicts = conflicts.Result;
+            _alerts = SortAlerts(targets.Result);
+            _loading = false;
+        }
+    }
+
+    private async Task RefreshAsync(bool dayComplete)
+    {
+        if (_busy || _loading || !_selectedDate.HasValue) return;
+        _busy = true;
+        try
+        {
+            var alerts = await HsnService.RefreshNutritionAlertsAsync(_selectedDate.Value, dayComplete);
+            if (alerts is null)
+            {
+                Snackbar.Add("目前無法更新營養警示，請稍後重試。", Severity.Warning);
+                return;
+            }
+            _alerts = SortAlerts(alerts);
+            _refreshed = true;
+            Snackbar.Add(dayComplete
+                ? "已依完成當日記錄模式更新警示。"
+                : "已依日間模式更新上限警示。", Severity.Success);
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task MarkReadAsync(Guid alertId)
+    {
+        if (await HsnService.ReadNutritionAlertAsync(alertId))
+            _alerts = SortAlerts(await HsnService.GetNutritionAlertsAsync(_selectedDate, activeOnly: false));
+    }
+
+    private static List<NutritionAlertDto>? SortAlerts(List<NutritionAlertDto>? alerts) =>
+        alerts?.OrderByDescending(alert => alert.IsActive).ThenBy(alert => alert.IsRead).ToList();
+
+    private static string NutrientLabel(string code) => code switch
+    {
+        "calories" => "熱量", "protein" => "蛋白質", "carbs" => "碳水化合物",
+        "fat" => "脂肪", "sodium" => "鈉", "fiber" => "膳食纖維", _ => "營養素"
+    };
+
+    private static string AlertText(NutritionAlertDto alert)
+    {
+        if (!alert.TargetValue.HasValue || !alert.ActualValue.HasValue) return "目標或實際攝取尚無足夠資料。";
+        var unit = alert.NutrientCode switch { "calories" => "kcal", "sodium" => "mg", _ => "g" };
+        return alert.Direction == "max"
+            ? $"已記錄攝取 {alert.ActualValue:0.##} {unit} · 上限 {alert.TargetValue:0.##} {unit}"
+            : $"攝取 {alert.ActualValue:0.##} {unit} · 下限 {alert.TargetValue:0.##} {unit}";
+    }
+}

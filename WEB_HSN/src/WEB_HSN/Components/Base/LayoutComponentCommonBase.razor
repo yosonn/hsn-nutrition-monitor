@@ -1,0 +1,85 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@inject IHttpContextAccessor Accessor
+
+@using System.Security.Claims
+
+@code {
+
+    [CascadingParameter]
+    protected Task<AuthenticationState>? authenticationState { get; set; }
+
+    #region 登入驗證相關參數
+
+    protected WEB_HSN.Models.Common.RequestAuthInfo? AuthInfo { get; set; } = new();
+
+    #endregion
+
+    #region 取得登入者驗證與授權資訊
+
+    protected async Task GetRequestUserInfo()
+    {
+        if (authenticationState is not null)
+        {
+            var clientIp = Accessor?.HttpContext?.Request?.Headers["x-real-ip"];
+            AuthInfo!.RequestClientIp = clientIp?.ToString();
+
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                AuthInfo!.RequestUserId = user.FindFirst(s => s.Type == "preferred_username")?.Value ?? user.FindFirst(s => s.Type == ClaimTypes.NameIdentifier)?.Value;
+                AuthInfo.RequestUserName = user.FindFirst(s => s.Type == ClaimTypes.GivenName)?.Value;
+                AuthInfo.RequestUserEmployeeId = user.FindFirst(s => s.Type == "employeeId")?.Value;
+                AuthInfo.RequestUserRoles = user.Claims.Where(s => s.Type == ClaimTypes.Role).Select(s => s.Value).ToList();
+                AuthInfo.AccessToken = user.FindFirst(s => s.Type == WEB_HSN.Models.Common.RequestAuthInfo.AccessTokenClaimType)?.Value;
+            }
+            else
+            {
+                RedirectToLoginPageAsync();
+            }
+        }
+    }
+
+    #endregion
+
+    #region Navigation
+
+    private void RedirectToLoginPageAsync()
+    {
+        Navigation.NavigateTo($"login?returnUrl={Uri.EscapeDataString(Navigation.Uri)}", forceLoad: true);
+    }
+
+    #endregion
+    #region ShouldRender
+
+    protected bool shouldRender { get; set; } = true;
+    protected override bool ShouldRender() => shouldRender;
+
+    #endregion
+
+    #region 生命週期
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetRequestUserInfo();
+    }
+
+    #endregion
+
+
+
+    #region ErrorBoundary
+
+    protected ErrorBoundary? errorBoundary;
+
+    protected override void OnParametersSet()
+    {
+        errorBoundary?.Recover();
+    }
+
+    #endregion
+
+}

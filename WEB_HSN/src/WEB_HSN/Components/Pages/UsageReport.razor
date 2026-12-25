@@ -1,0 +1,51 @@
+@page "/usage-report"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "admin")]
+@inject IHsnService HsnService
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="pb-16 mt-4">
+    <MudText Typo="Typo.h4" Class="mb-2">本機使用概況</MudText>
+    <MudAlert Severity="Severity.Info" Class="mb-4">
+        只統計本機帳號的使用情況。
+        不列出個人識別資料、照片或分析內容。
+    </MudAlert>
+
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" />
+    }
+    else if (_report is null)
+    {
+        <MudAlert Severity="Severity.Error">暫時無法讀取報表，請確認管理權限後重試。</MudAlert>
+    }
+    else
+    {
+        <MudGrid Class="mb-4">
+            <MudItem xs="6" md="3"><MudPaper Class="pa-4 text-center"><MudText Typo="Typo.caption">啟用帳號</MudText><MudText Typo="Typo.h4">@_report.ActiveAccounts</MudText></MudPaper></MudItem>
+            <MudItem xs="6" md="3"><MudPaper Class="pa-4 text-center"><MudText Typo="Typo.caption">飲食紀錄</MudText><MudText Typo="Typo.h4">@_report.DietLogs</MudText></MudPaper></MudItem>
+            <MudItem xs="6" md="3"><MudPaper Class="pa-4 text-center"><MudText Typo="Typo.caption">固定配方</MudText><MudText Typo="Typo.h4">@_report.NutritionProducts</MudText></MudPaper></MudItem>
+            <MudItem xs="6" md="3"><MudPaper Class="pa-4 text-center"><MudText Typo="Typo.caption">作用中警示</MudText><MudText Typo="Typo.h4">@_report.ActiveAlerts</MudText></MudPaper></MudItem>
+        </MudGrid>
+        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+            最新活動（UTC）：@(_report.LatestActivityUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "尚無資料")
+        </MudText>
+        <MudTable Items="@_report.Jobs" Hover="true" Elevation="1">
+            <HeaderContent><MudTh>工作類型</MudTh><MudTh>狀態</MudTh><MudTh>數量</MudTh></HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="工作類型">@context.JobType</MudTd>
+                <MudTd DataLabel="狀態">@context.Status</MudTd>
+                <MudTd DataLabel="數量">@context.Count</MudTd>
+            </RowTemplate>
+        </MudTable>
+    }
+</MudContainer>
+
+@code {
+    private UsageReportDto? _report;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _report = await HsnService.GetUsageReportAsync();
+        _loading = false;
+    }
+}

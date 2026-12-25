@@ -1,0 +1,9 @@
+@page "/unauthorized"
+
+<PageTitle></PageTitle>
+
+<ShowError Exception="@(Exception)"></ShowError>
+
+@code {
+    public Exception Exception { get; set; } = new UnauthorizedAccessException("您沒有訪問此頁面的權限。");
+}

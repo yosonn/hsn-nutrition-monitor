@@ -1,0 +1,78 @@
+@page "/diet-log"
+@inject IHsnService HsnService
+
+<div class="hsn-page">
+    <header class="hsn-page-heading">
+        <div><h1>飲食歷史日誌</h1><p>依日期翻閱餐點、實際攝取量及整日分析。</p></div>
+        <div class="hsn-actions">
+            <MudButton Href="@($"/diet-log/{DateTime.Today:yyyy-MM-dd}")" Color="Color.Primary" Variant="Variant.Outlined">查看今天</MudButton>
+            <MudButton Href="/recognition" Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.AddAPhoto">拍照記錄</MudButton>
+        </div>
+    </header>
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    }
+    else if (_months.Count == 0)
+    {
+        <section class="hsn-surface hsn-panel"><p class="hsn-empty my-0">目前還沒有飲食紀錄。</p></section>
+    }
+    else
+    {
+        <MudExpansionPanels MultiExpansion="true" Elevation="1" Class="rounded-lg">
+            @foreach (var month in _months)
+            {
+                <MudExpansionPanel Text="@month.Label" Expanded="@_openMonths.Contains(month.Key)" ExpandedChanged="@(value => SetOpen(month.Key, value))">
+                    <ol class="hsn-meal-list">
+                        @foreach (var day in month.Days)
+                        {
+                            <li>
+                                <a class="hsn-history-day" href="@($"/diet-log/{day.Date}")">
+                                    <div>
+                                        <strong>@day.Date</strong><small>@day.MealCount 筆</small>
+                                        <p>蛋白質 @Value(day.TotalProtein, "g") · 碳水 @Value(day.TotalCarbs, "g") · 脂肪 @Value(day.TotalFat, "g") · 鈉 @Value(day.TotalSodium, "mg") · 纖維 @Value(day.TotalFiber, "g")</p>
+                                    </div>
+                                    <div class="hsn-toolbar"><strong>@Value(day.TotalCalories, "kcal")</strong><MudIcon Icon="@Icons.Material.Outlined.ChevronRight" Size="Size.Small" /></div>
+                                </a>
+                            </li>
+                        }
+                    </ol>
+                </MudExpansionPanel>
+            }
+        </MudExpansionPanels>
+    }
+</div>
+
+@code {
+    [CascadingParameter] public RequestAuthInfo? AuthInfo { get; set; }
+    private sealed record Month(string Key, string Label, IReadOnlyList<DietLogHistoryDto> Days);
+    private readonly HashSet<string> _openMonths = [];
+    private IReadOnlyList<Month> _months = [];
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId;
+        if (!string.IsNullOrWhiteSpace(user))
+        {
+            var history = await HsnService.GetDietLogHistoryAsync(user, 365);
+            _months = (history ?? []).Select(item => (Item: item, Date: DateOnly.TryParse(item.Date, out var date) ? date : (DateOnly?)null))
+                .Where(entry => entry.Date.HasValue)
+                .GroupBy(entry => new DateOnly(entry.Date!.Value.Year, entry.Date.Value.Month, 1))
+                .OrderByDescending(group => group.Key)
+                .Select(group => new Month(group.Key.ToString("yyyy-MM"), $"{group.Key.Year} 年 {group.Key.Month} 月",
+                    group.OrderByDescending(entry => entry.Date).Select(entry => entry.Item).ToArray()))
+                .ToArray();
+            if (_months.Count > 0) _openMonths.Add(_months[0].Key);
+        }
+        _loading = false;
+    }
+
+    private void SetOpen(string key, bool open)
+    {
+        if (open) _openMonths.Add(key);
+        else _openMonths.Remove(key);
+    }
+
+    private static string Value(decimal? amount, string unit) => amount.HasValue ? $"{amount:0.##} {unit}" : "—";
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <link rel="stylesheet" href="bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="app.css?v=20260905b" />
+    <link rel="stylesheet" href="WEB_HSN.styles.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+
+    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="hsn.css?v=20261206" />
+    <link rel="stylesheet" href="food-safety.css?v=20261205" />
+
+    <HeadOutlet @rendermode="PageRenderMode" />
+</head>
+
+<body>
+    <CascadingAuthenticationState>
+        <Routes @rendermode="PageRenderMode" />
+    </CascadingAuthenticationState>
+
+    <script src="_framework/blazor.web.js"></script>
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script src="js/pdf-helper.js"></script>
+
+</body>
+
+</html>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    private IComponentRenderMode? PageRenderMode => HttpContext?.AcceptsInteractiveRouting() == true
+        ? InteractiveServer
+        : null;
+}

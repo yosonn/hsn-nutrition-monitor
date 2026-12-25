@@ -1,0 +1,193 @@
+@page "/health-records"
+@using System.Globalization
+@inject IHsnService HsnService
+
+<div class="hsn-page">
+    <header class="hsn-page-heading">
+        <div><h1>健康紀錄趨勢</h1><p>查看生理量測的近期變化與歷史紀錄。</p></div>
+        <MudButton Href="/profile?editHealth=true#health-metrics" Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Outlined.Add">新增量測</MudButton>
+    </header>
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" />
+    }
+    else
+    {
+        <dl class="hsn-nutrients hsn-health-kpis" aria-label="近期量測">
+            @foreach (var metric in Metrics.Where(metric => metric.Key != "height"))
+            {
+                var latest = _records.FirstOrDefault(record => metric.Read(record).HasValue);
+                <div class="hsn-nutrient hsn-surface @(metric.Key == _metric.Key ? "hsn-nutrient-feature" : "")">
+                    <dt>@metric.Label</dt>
+                    <dd>@(latest is null ? "—" : metric.Key == "pressure" ? PressureDisplay(latest) : Display(metric.Read(latest))) <small>@metric.Unit</small></dd>
+                    <div class="hsn-kpi-date">@(latest?.RecordDate is { } when ? $"{when:MM/dd} 最近量測" : "近 90 天無紀錄")</div>
+                </div>
+            }
+        </dl>
+
+        <section class="hsn-surface hsn-panel hsn-section" aria-labelledby="health-chart-title">
+            <header class="hsn-section-heading">
+                <h2 id="health-chart-title">量測走勢</h2>
+                <div class="hsn-actions hsn-segment" role="group" aria-label="日期範圍">
+                    @foreach (var days in new[] { 7, 30, 90 })
+                    {
+                        <button type="button" aria-pressed="@(_days == days ? "true" : "false")" @onclick="@(() => _days = days)">@days 天</button>
+                    }
+                </div>
+            </header>
+            <div class="hsn-segment" role="group" aria-label="量測項目">
+                @foreach (var metric in Metrics)
+                {
+                    <button type="button" aria-pressed="@(_metric.Key == metric.Key ? "true" : "false")" @onclick="@(() => _metric = metric)">@metric.Label</button>
+                }
+            </div>
+
+            @{
+                var primary = Series(_metric.Read);
+                var secondary = _metric.Key == "pressure" ? Series(record => PressurePart(record, 1)) : [];
+                var observations = primary.Concat(secondary).Select(point => point.Value!.Value).ToArray();
+            }
+            @if (observations.Length == 0)
+            {
+                <p class="hsn-empty">近 @_days 天沒有@(_metric.Label)紀錄。</p>
+            }
+            else
+            {
+                var series = new[] { primary, secondary };
+                var (floor, ceil, intervals) = Axis(observations.Min(), observations.Max());
+                <div class="hsn-health-chart">
+                    <svg viewBox="0 0 690 194" role="img" aria-label="@($"健康紀錄趨勢 · 近 {_days} 天{_metric.Label}（{_metric.Unit}）")">
+                        <g class="hsn-axis">
+                            @for (var tick = 0; tick <= intervals; tick++)
+                            {
+                                var tickValue = ceil - (ceil - floor) * tick / intervals;
+                                var y = Y(tickValue, floor, ceil);
+                                <g>
+                                    <line x1="54" x2="666" y1="@Svg(y)" y2="@Svg(y)" />
+                                    <text x="45" y="@Svg(y + 4)" text-anchor="end">@Display(tickValue)</text>
+                                </g>
+                            }
+                            @for (var tick = 0; tick <= 3; tick++)
+                            {
+                                var day = Start.AddDays((int)Math.Round((_days - 1) * tick / 3d));
+                                <g><text x="@Svg(X(day))" y="188" text-anchor="middle">@day.ToString("MM/dd")</text></g>
+                            }
+                        </g>
+                        @for (var index = 0; index < series.Length; index++)
+                        {
+                            var values = series[index];
+                            var kind = index == 0 ? "hsn-primary-series" : "hsn-secondary-series";
+                            var label = _metric.Key == "pressure" ? (index == 0 ? "收縮壓" : "舒張壓") : _metric.Label;
+                            <g class="@kind">
+                                @if (values.Count > 1)
+                                {
+                                    <polyline points="@string.Join(" ", values.Select(point => $"{Svg(X(point.RecordedAt))},{Svg(Y(point.Value!.Value, floor, ceil))}"))" />
+                                }
+                                @foreach (var point in values)
+                                {
+                                    <circle cx="@Svg(X(point.RecordedAt))" cy="@Svg(Y(point.Value!.Value, floor, ceil))" r="4.5">
+                                        <title>@($"{point.RecordedAt:MM/dd HH:mm} {label} {Display(point.Value)} {_metric.Unit}")</title>
+                                    </circle>
+                                }
+                            </g>
+                        }
+                    </svg>
+                </div>
+                <div class="hsn-chart-stats">
+                    @if (_metric.Key == "pressure")
+                    {
+                        <span><i class="hsn-legend"></i>收縮壓</span><span><i class="hsn-legend hsn-legend-secondary"></i>舒張壓</span>
+                    }
+                    <span>有紀錄 <strong>@primary.Count</strong> 天</span>
+                    @if (primary.Count > 1)
+                    {
+                        var delta = primary[^1].Value!.Value - primary[0].Value!.Value;
+                        <span>@(_metric.Key == "pressure" ? "收縮壓變化" : "期間變化") <strong>@delta.ToString("+0.##;-0.##;0") @_metric.Unit</strong></span>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="hsn-surface hsn-panel" aria-labelledby="health-table-title">
+            <header class="hsn-section-heading"><h2 id="health-table-title">量測紀錄</h2><span class="hsn-muted">近 @_days 天</span></header>
+            @if (!InPeriod.Any())
+            {
+                <p class="hsn-empty">這段期間還沒有量測紀錄。可從個人檔案新增。</p>
+            }
+            else
+            {
+                <div class="hsn-table-responsive">
+                    <table class="hsn-data-table">
+                        <thead><tr><th scope="col">時間</th><th scope="col">體重 (kg)</th><th scope="col">身高 (cm)</th><th scope="col">BMI (kg/m²)</th><th scope="col">空腹血糖 (mg/dL)</th><th scope="col">血壓 (mmHg)</th></tr></thead>
+                        <tbody>
+                            @foreach (var record in InPeriod)
+                            {
+                                <tr><th scope="row">@record.RecordDate?.ToString("MM/dd HH:mm")</th><td>@Display(record.Weight)</td><td>@Display(record.Height)</td><td>@Display(Bmi(record))</td><td>@Display(record.BloodGlucose)</td><td>@PressureDisplay(record)</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private sealed record Metric(string Key, string Label, string Unit, Func<HealthRecordDto, decimal?> Read);
+    private static readonly Metric[] Metrics =
+    [
+        new("weight", "體重", "kg", record => record.Weight),
+        new("bmi", "BMI", "kg/m²", Bmi),
+        new("glucose", "空腹血糖", "mg/dL", record => record.BloodGlucose),
+        new("pressure", "血壓", "mmHg", record => PressurePart(record, 0)),
+        new("height", "身高", "cm", record => record.Height)
+    ];
+
+    private List<HealthRecordDto> _records = [];
+    private Metric _metric = Metrics[0];
+    private int _days = 30;
+    private bool _loading = true;
+    private DateTime Start => DateTime.Today.AddDays(1 - _days);
+    private IEnumerable<HealthRecordDto> InPeriod => _records.Where(record => record.RecordDate >= Start);
+
+    private IReadOnlyList<HealthTrendPoint> Series(Func<HealthRecordDto, decimal?> read) =>
+        HealthTrendPolicy.LatestObservedPerDay(InPeriod.Select(record => new HealthTrendPoint(record.RecordDate!.Value, read(record)))
+            .Where(point => point.Value is > 0));
+
+    protected override async Task OnInitializedAsync()
+    {
+        var rows = await HsnService.GetMyHealthHistoryAsync(DateTime.Today.AddDays(-89), DateTime.Now);
+        _records = rows.Where(row => row.RecordDate.HasValue).OrderByDescending(row => row.RecordDate).ToList();
+        _loading = false;
+    }
+
+    private static decimal? Bmi(HealthRecordDto record) => record.Height is > 0m && record.Weight is > 0m
+        ? decimal.Round(record.Weight.Value / (record.Height.Value * record.Height.Value) * 10000m, 1)
+        : null;
+
+    private static decimal? PressurePart(HealthRecordDto record, int index)
+    {
+        var values = record.BloodPressure?.Split('/', StringSplitOptions.TrimEntries);
+        return values?.Length == 2 && decimal.TryParse(values[index], NumberStyles.Number, CultureInfo.InvariantCulture, out var value) && value > 0 ? value : null;
+    }
+
+    private static string PressureDisplay(HealthRecordDto row) =>
+        PressurePart(row, 0) is { } systolic && PressurePart(row, 1) is { } diastolic ? $"{Display(systolic)} / {Display(diastolic)}" : "—";
+
+    private static (decimal Floor, decimal Ceiling, int Intervals) Axis(decimal min, decimal max)
+    {
+        var padding = Math.Max((max - min) * .12m, 0.5m);
+        var bottom = Math.Max(0, min - padding);
+        var top = max + padding;
+        var desired = (top - bottom) / 4m;
+        var unit = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)desired)));
+        var step = new[] { 1m, 2m, 2.5m, 5m, 10m }.First(value => value * unit >= desired) * unit;
+        var floor = decimal.Floor(bottom / step) * step;
+        var ceiling = decimal.Ceiling(top / step) * step;
+        return (floor, ceiling, (int)((ceiling - floor) / step));
+    }
+    private decimal X(DateTime day) => 54m + 612m * (decimal)(day.Date - Start).TotalDays / (_days - 1);
+    private static decimal Y(decimal value, decimal low, decimal high) => 15m + 151m * (high - value) / (high - low);
+    private static string Display(decimal? value) => value?.ToString("0.##") ?? "—";
+    private static string Svg(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}

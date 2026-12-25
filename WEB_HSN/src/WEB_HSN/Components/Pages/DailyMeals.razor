@@ -1,0 +1,291 @@
+@page "/diet-log/{Date}"
+@implements IDisposable
+@inject IHsnService HsnService
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+
+<section class="hsn-page">
+    <header class="hsn-page-heading">
+        <div>
+            <a href="/diet-log" class="hsn-muted">← 飲食歷史</a>
+            <h1>@_selected.ToString("yyyy/MM/dd") 飲食紀錄</h1>
+            <p>@_meals.Count 筆餐點</p>
+        </div>
+        <MudButton Href="/recognition" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.AddAPhoto">拍照記錄</MudButton>
+    </header>
+
+    <section class="hsn-surface hsn-panel hsn-section hsn-day-nav" aria-label="選擇紀錄日期">
+        <div class="hsn-day-strip">
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" aria-label="前一天" OnClick="@(() => GoToDate(_selected.AddDays(-1)))" />
+            @foreach (var date in Window)
+            {
+                <a href="@($"/diet-log/{date:yyyy-MM-dd}")" class="@(date == _selected ? "is-selected" : "")"
+                   aria-current="@(date == _selected ? "date" : null)" aria-label="@date.ToString("M/d")">
+                    <small>@Weekday(date)</small><strong>@date.Day</strong>
+                </a>
+            }
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" aria-label="後一天" Disabled="@(_selected >= DateTime.Today)"
+                           OnClick="@(() => GoToDate(_selected.AddDays(1)))" />
+        </div>
+        <MudDatePicker Date="@_selected" DateChanged="GoToDate" MaxDate="DateTime.Today"
+                       Label="跳至日期" DateFormat="yyyy/MM/dd" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </section>
+
+    @if (_isLoading)
+    {
+        <MudProgressLinear Indeterminate="true" Class="mb-3" />
+    }
+    else
+    {
+        <div class="hsn-section-heading">
+            <h2>當日攝取總計</h2>
+            @if (_meals.Any(meal => meal.EstimatedNutrients != 0))
+            {
+                <span class="hsn-tag">含 AI 估算</span>
+            }
+            @if (_meals.Any(meal => meal.CanEstimateNutrition))
+            {
+                <div class="hsn-actions">
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Disabled="@_filling" OnClick="FillMissingAsync">
+                        @(_filling ? "正在補算…" : "補算缺漏營養")
+                    </MudButton>
+                </div>
+            }
+        </div>
+        <dl class="hsn-nutrients" aria-label="當日攝取總計">
+            @foreach (var nutrient in MealNutrient.All)
+            {
+                <div class="hsn-surface hsn-nutrient @(nutrient.Bit == 1 ? "hsn-nutrient-feature" : "")">
+                    <dt>@nutrient.Label</dt>
+                    <dd>@nutrient.Sum(_meals).Display <small>@nutrient.Unit</small></dd>
+                </div>
+            }
+        </dl>
+        @if (_meals.Any(meal => MealNutrient.All.Any(n => n.Net(meal) is null)))
+        {
+            <p class="hsn-nutrition-meta">部分餐點尚有缺漏。</p>
+        }
+
+        <section class="hsn-surface hsn-panel hsn-brief hsn-section" aria-labelledby="daily-report-heading">
+            <div class="hsn-section-heading">
+                <div><h2 id="daily-report-heading">當日分析</h2>
+                    <AnalysisModeInfo Job="_analysisJob" />
+                </div>
+                <div class="hsn-actions">
+                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" Disabled="@(!CanEnqueue)" OnClick="QueueDailyAnalysisAsync">
+                        @(_queueingAnalysis ? "排入中…" : _analysisJob?.Status == "succeeded" ? "更新整日分析" : "建立整日分析工作")
+                    </MudButton>
+                    <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Primary" OnClick="@(() => _showDetails = true)"
+                               Disabled="@string.IsNullOrWhiteSpace(FullReport)">
+                        查看整日詳細分析
+                    </MudButton>
+                </div>
+            </div>
+            <p class="mb-0" aria-live="polite">@NutritionReportMarkup.Summary(ReportSummary)</p>
+            @if (!string.IsNullOrWhiteSpace(FullReport)) { <AiHealthNotice /> }
+            <AnalysisHistory JobType="daily_analysis" EntityId="@(_selected.ToString("yyyy-MM-dd"))" Latest="@_analysisJob" />
+        </section>
+
+        @if (_meals.Count == 0)
+        {
+            <p class="hsn-empty">這天沒有餐點紀錄。</p>
+        }
+        @foreach (var time in _meals.GroupBy(meal => meal.MealType).OrderBy(group => MealOrder(group.Key)))
+        {
+            <section class="hsn-surface hsn-panel hsn-meal-group">
+                <header>
+                    <h2>@(string.IsNullOrWhiteSpace(time.Key) ? "其他餐點" : time.Key)</h2>
+                    <span class="hsn-muted">@NutritionLabel(MealNutrient.All[0].Sum(time).Total, "kcal")</span>
+                </header>
+                @if (time.Key is { } groupName && _feedback?.MealAdvices?.TryGetValue(groupName, out var groupAdvice) == true
+                    && !string.IsNullOrWhiteSpace(groupAdvice))
+                {
+                    <details class="hsn-group-advice">
+                        <summary>查看餐別組合分析</summary>
+                        <div class="hsn-report">@NutritionReportMarkup.Render(groupAdvice)</div>
+                    </details>
+                }
+                <ul class="hsn-meal-list">
+                    @foreach (var meal in time)
+                    {
+                        <li>
+                            <a class="hsn-meal-row" href="@($"/meal/{meal.LogId}/{_selected:yyyy-MM-dd}")">
+                                @if (!string.IsNullOrEmpty(meal.PhotoBase64))
+                                {
+                                    <img class="hsn-meal-thumb" src="@($"data:image/jpeg;base64,{meal.PhotoBase64}")" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="hsn-meal-thumb"><MudIcon Icon="@Icons.Material.Outlined.Restaurant" Size="Size.Small" /></span>
+                                }
+                                <span>
+                                    <strong>@TaiwanFoodDisplay.Text(meal.MealName ?? "未命名餐點")</strong>
+                                    <small>@(meal.IsLeftover == true ? "已扣除剩食" : meal.EstimatedNutrients != 0 ? "AI 估算" : TaiwanFoodDisplay.Text(meal.Ingredients))</small>
+                                </span>
+                                <span>@NutritionLabel(MealNutrient.All[0].Net(meal), "kcal")</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</section>
+
+<MudDialog @bind-Visible="_showDetails" Options="@(new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true })">
+    <TitleContent><MudText Typo="Typo.h6">@_selected.ToString("M/d") 整日詳細分析</MudText></TitleContent>
+    <DialogContent>
+        <div class="hsn-report">@NutritionReportMarkup.Render(FullReport)</div>
+        @if (!string.IsNullOrWhiteSpace(FullReport)) { <AiHealthNotice /> }
+    </DialogContent>
+    <DialogActions><MudButton OnClick="@(() => _showDetails = false)">關閉</MudButton></DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public string Date { get; set; } = "";
+    [CascadingParameter] public RequestAuthInfo? AuthInfo { get; set; }
+
+    private readonly CancellationTokenSource _tracking = new();
+    private List<DietLogDetailDto> _meals = [];
+    private DailyAnalysisDto? _fallback;
+    private DailyFeedbackDto? _feedback;
+    private AiJobDto? _analysisJob;
+    private DateTime _selected = DateTime.Today;
+    private string? _loadedDate;
+    private bool _isLoading = true;
+    private bool _queueingAnalysis;
+    private bool _showDetails;
+    private bool _filling;
+
+    private string? FullReport => _analysisJob is { ErrorCode: "stale_context" } ? null : _analysisJob?.ReportText ?? _fallback?.FullReport;
+    private bool CanEnqueue => _meals.Count > 0 && !_filling && !_queueingAnalysis
+        && (_analysisJob is null || AiJobPresentationPolicy.IsTerminal(_analysisJob.Status));
+
+    private string ReportSummary => _analysisJob switch
+    {
+        { Status: "succeeded", SummaryText.Length: > 0 } => _analysisJob.SummaryText,
+        { Status: "queued" or "running" } => "正在整理今日餐點，完成後會在這裡顯示重點。",
+        { ErrorCode: "stale_context" } => "可依目前餐點更新整日分析，舊版可在分析歷程查看。",
+        { Status: "failed" } => "本次分析尚未完成，可再建立一次。",
+        _ when _meals.Count == 0 => "新增餐點後即可分析。",
+        _ when ReadShortAdvice() is { } summary => summary,
+        _ when !string.IsNullOrWhiteSpace(FullReport) => $"當日共 {_meals.Count} 筆餐點，可查看完整報告。",
+        _ => "建立整日分析後，這裡會顯示今日飲食重點。"
+    };
+
+    private IEnumerable<DateTime> Window
+    {
+        get
+        {
+            var end = _selected.AddDays(3);
+            if (end > DateTime.Today) end = DateTime.Today;
+            return Enumerable.Range(0, 7).Select(i => end.AddDays(i - 6));
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedDate == Date) return;
+        _loadedDate = Date;
+        _selected = DateTime.TryParseExact(Date, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out var selected)
+            ? selected : DateTime.Today;
+        _showDetails = false;
+        _isLoading = true;
+        _analysisJob = null;
+        await LoadAsync();
+        _isLoading = false;
+        if (_analysisJob is { Status: "queued" or "running" } active) _ = ObserveAsync(active.JobId);
+    }
+
+    private async Task LoadAsync()
+    {
+        var user = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId;
+        if (string.IsNullOrWhiteSpace(user)) return;
+        var day = _selected;
+        var records = HsnService.GetDietLogsAsync(user, day);
+        var analysis = HsnService.GetDailyAnalysisAsync(user, day);
+        var feedback = HsnService.GetDailyFeedbackAsync(user, day);
+        var jobs = HsnService.GetAiJobsAsync(limit: 1, jobType: "daily_analysis", entityId: day.ToString("yyyy-MM-dd"));
+        await Task.WhenAll(records, analysis, feedback, jobs);
+        if (day != _selected) return;
+        _meals = records.Result ?? [];
+        _fallback = analysis.Result;
+        _feedback = feedback.Result;
+        _analysisJob = jobs.Result.FirstOrDefault();
+    }
+
+    private string? ReadShortAdvice()
+    {
+        if (_fallback?.ShortJson is { Length: > 0 } text)
+        {
+            try
+            {
+                var data = System.Text.Json.JsonSerializer.Deserialize<DailyShortAdviceDto>(text);
+                if (!string.IsNullOrWhiteSpace(data?.core_advice)) return data.core_advice;
+            }
+            catch (System.Text.Json.JsonException) { }
+        }
+        return _feedback?.DailyAdvice;
+    }
+
+    private async Task QueueDailyAnalysisAsync()
+    {
+        if (!CanEnqueue) return;
+        _queueingAnalysis = true;
+        try
+        {
+            var day = _selected;
+            var job = await HsnService.QueueDailyAnalysisAsync(day);
+            if (day != _selected) return;
+            if (job is null) Snackbar.Add("無法建立整日分析工作。", Severity.Warning);
+            else
+            {
+                _analysisJob = job;
+                Snackbar.Add("已排入整日分析工作。", Severity.Success);
+                _ = ObserveAsync(job.JobId);
+            }
+        }
+        finally { _queueingAnalysis = false; }
+    }
+
+    private async Task ObserveAsync(Guid id)
+    {
+        if (_tracking.IsCancellationRequested) return;
+        var result = await AiJobPolling.WaitAsync(HsnService, id, _tracking.Token);
+        if (result is not null && _analysisJob?.JobId == id)
+        {
+            _analysisJob = result;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task FillMissingAsync()
+    {
+        if (_filling) return;
+        _filling = true;
+        var date = _selected;
+        try
+        {
+            var ids = _meals.Where(meal => meal.CanEstimateNutrition && meal.LogId.HasValue)
+                .Select(meal => meal.LogId!.Value).Take(10).ToArray();
+            foreach (var id in ids)
+            {
+                if (_tracking.IsCancellationRequested || date != _selected) return;
+                await HsnService.EstimateSavedMealAsync(id);
+            }
+            await LoadAsync();
+        }
+        finally { _filling = false; }
+    }
+
+    private void GoToDate(DateTime? date)
+    {
+        if (date is { } value && value.Date <= DateTime.Today) Nav.NavigateTo($"/diet-log/{value:yyyy-MM-dd}");
+    }
+
+    private static string Weekday(DateTime date) => "日一二三四五六"[(int)date.DayOfWeek].ToString();
+    private static int MealOrder(string? meal) => meal switch { "早餐" => 0, "午餐" => 1, "晚餐" => 2, "點心" => 3, "宵夜" => 4, _ => 5 };
+    private static string NutritionLabel(decimal? amount, string units) => amount is null ? "—" : $"{amount:0.##} {units}";
+
+    public void Dispose() { _tracking.Cancel(); _tracking.Dispose(); }
+}

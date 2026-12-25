@@ -1,0 +1,14 @@
+@if (Job?.AnalysisModeLabel is { } label)
+{
+    <small class="hsn-muted">
+        <span>@label</span>
+        @if (Job.AnalysisModeDetail is { } detail)
+        {
+            <span> · @detail</span>
+        }
+    </small>
+}
+
+@code {
+    [Parameter] public AiJobDto? Job { get; set; }
+}

@@ -1,0 +1,30 @@
+.leftover-component-field {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    text-align: left;
+    font-size: 1rem;
+    color: var(--hsn-muted);
+}
+
+.leftover-component-field input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--mud-palette-lines-inputs);
+    border-radius: 6px;
+    background: var(--hsn-surface);
+    color: var(--hsn-ink);
+    font: inherit;
+}
+
+.leftover-component-field input:focus-visible {
+    outline: 2px solid var(--hsn-accent);
+    outline-offset: 1px;
+}
+
+.leftover-component-field input:disabled {
+    background: var(--hsn-bg);
+}

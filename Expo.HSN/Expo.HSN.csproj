@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Expo.HSN</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <UseAppHost>true</UseAppHost>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Expo.LanAcceptance" />
+    <Compile Include="../Shared/ExpoBridge.cs" Link="Shared/ExpoBridge.cs" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+    <PackageReference Include="Markdig" Version="0.37.0" />
+    <Compile Include="../WEB_HSN/src/WEB_HSN/Services/Hsn/NutritionReportMarkup.cs" Link="Shared/NutritionReportMarkup.cs" />
+    <Content Include="desk/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="Engine.targets" Condition="Exists('Engine.targets')" />
+</Project>

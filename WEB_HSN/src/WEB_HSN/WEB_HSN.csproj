@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>HSN.School.Web</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Remove="Components\Pages\Weather.razor" />
+    <Compile Include="../../../Shared/ExpoBridge.cs" Link="Shared/ExpoBridge.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 僅保留公開 nuget.org 套件。 -->
+    <PackageReference Include="Markdig" Version="0.37.0" />
+    <PackageReference Include="MudBlazor" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\images\" />
+  </ItemGroup>
+
+</Project>

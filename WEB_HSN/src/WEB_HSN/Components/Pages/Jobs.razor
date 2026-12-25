@@ -1,0 +1,205 @@
+@page "/jobs"
+@inject IHsnService HsnService
+@inject ISnackbar Snackbar
+@implements IAsyncDisposable
+
+<div class="hsn-page">
+    <header class="hsn-page-heading">
+        <div>
+            <h1>AI 工作</h1>
+            <p>@_jobs.Count(job => !AiJobPresentationPolicy.IsTerminal(job.Status)) 項處理中 · @_jobs.Count(job => job.ErrorCode == "stale_context") 項需更新</p>
+        </div>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh"
+                   Disabled="@_loading" OnClick="RefreshAsync">
+            更新
+        </MudButton>
+    </header>
+    <div class="hsn-segment hsn-section" aria-label="依工作狀態篩選">
+        @foreach (var option in Filters)
+        {
+            <button type="button" aria-pressed="@(_filter == option.Key ? "true" : "false")" @onclick="() => _filter = option.Key">@option.Label</button>
+        }
+    </div>
+
+    @if (_loading && _jobs.Count == 0)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    }
+    else if (!VisibleJobs.Any())
+    {
+        <div class="hsn-surface hsn-panel hsn-muted">@(_filter == "all" ? "目前尚無工作。" : "這個狀態目前沒有工作。")</div>
+    }
+    else
+    {
+        @if (VisibleJobs.Any(job => !string.IsNullOrWhiteSpace(job.SummaryText))) { <AiHealthNotice /> }
+        <MudTable Items="@VisibleJobs" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="1" Dense="true">
+            <HeaderContent>
+                <MudTh>類型</MudTh>
+                <MudTh>狀態</MudTh>
+                <MudTh>建立時間</MudTh>
+                <MudTh>嘗試</MudTh>
+                <MudTh>說明</MudTh>
+                <MudTh>操作</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="類型">
+                    @JobTypeLabel(context.JobType)
+                    <div><AnalysisModeInfo Job="context" /></div>
+                </MudTd>
+                <MudTd DataLabel="狀態">
+                    <MudChip T="string" Size="Size.Small" Color="@(context.ErrorCode == "stale_context" ? Color.Warning : StatusColor(context.Status))">
+                        @(context.ErrorCode == "stale_context" ? "需更新" : StatusLabel(context.Status))
+                    </MudChip>
+                </MudTd>
+                <MudTd DataLabel="建立時間">@LocalTime(context.CreatedAt)</MudTd>
+                <MudTd DataLabel="嘗試">@context.AttemptCount / @context.MaxAttempts</MudTd>
+                <MudTd DataLabel="說明">@(context.SummaryText is { } summary ? TaiwanFoodDisplay.Text(summary) : context.ErrorSummary ?? AiJobPresentationPolicy.SafeError(context.ErrorCode))</MudTd>
+                <MudTd DataLabel="操作">
+                    <div class="d-flex gap-2">
+                        @if (AiJobPresentationPolicy.CanRetry(context.Status, context.AttemptCount, context.MaxAttempts, context.ErrorCode))
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@_busy.Contains(context.JobId)"
+                                       OnClick="@(() => RetryAsync(context.JobId))">重試</MudButton>
+                        }
+                        @if (AiJobPresentationPolicy.CanCancel(context.Status))
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" Disabled="@_busy.Contains(context.JobId)"
+                                       OnClick="@(() => CancelAsync(context.JobId))">取消</MudButton>
+                        }
+                        @if (AiJobPresentationPolicy.IsTerminal(context.Status) && JobDestination(context) is { } destination)
+                        {
+                            <MudButton Href="@destination" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary">前往紀錄</MudButton>
+                        }
+                    </div>
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    }
+
+</div>
+
+@code {
+    private readonly CancellationTokenSource _pollCancellation = new();
+    private readonly HashSet<Guid> _busy = [];
+    private List<AiJobDto> _jobs = [];
+    private Task? _pollTask;
+    private bool _loading;
+    private string _filter = "all";
+    private static readonly (string Key, string Label)[] Filters =
+        [("all", "全部"), ("active", "處理中"), ("succeeded", "已完成"), ("review", "待處理")];
+    private IEnumerable<AiJobDto> VisibleJobs => _jobs.Where(job => _filter switch
+    {
+        "active" => !AiJobPresentationPolicy.IsTerminal(job.Status),
+        "succeeded" => job.Status == "succeeded",
+        "review" => job.Status is "failed" or "cancelled",
+        _ => true
+    });
+
+    private static string? JobDestination(AiJobDto job) => job.JobType switch
+    {
+        "daily_analysis" when DateOnly.TryParseExact(job.EntityId, "yyyy-MM-dd", out var day) => $"/diet-log/{day:yyyy-MM-dd}",
+        "daily_analysis" or "meal_analysis" => "/diet-log",
+        "healthy_recipe_recommendation" => "/healthy-recipes",
+        "nutrition_label_recognition" => "/nutrition-products",
+        "photo_recognition" => "/recognition",
+        _ => null
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshAsync();
+        _pollTask = PollAsync(_pollCancellation.Token);
+    }
+
+    private async Task PollAsync(CancellationToken cancellationToken)
+    {
+        for (var poll = 0; poll < 120 && !cancellationToken.IsCancellationRequested; poll++)
+        {
+            try { await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken); }
+            catch (OperationCanceledException) { break; }
+            if (!_jobs.Any(job => !AiJobPresentationPolicy.IsTerminal(job.Status))) continue;
+            await InvokeAsync(async () =>
+            {
+                await RefreshAsync();
+                StateHasChanged();
+            });
+        }
+    }
+
+    private async Task RefreshAsync()
+    {
+        _loading = true;
+        try { _jobs = await HsnService.GetAiJobsAsync(limit: 50); }
+        finally { _loading = false; }
+    }
+
+    private async Task RetryAsync(Guid jobId)
+    {
+        if (!_busy.Add(jobId)) return;
+        try
+        {
+            var job = await HsnService.RetryAiJobAsync(jobId);
+            Snackbar.Add(job is null ? "無法重試此工作。" : "已重新排入工作佇列。",
+                job is null ? Severity.Warning : Severity.Success);
+            await RefreshAsync();
+        }
+        finally { _busy.Remove(jobId); }
+    }
+
+    private async Task CancelAsync(Guid jobId)
+    {
+        if (!_busy.Add(jobId)) return;
+        try
+        {
+            var cancelled = await HsnService.CancelAiJobAsync(jobId);
+            Snackbar.Add(cancelled ? "已取消工作。" : "工作已無法取消。",
+                cancelled ? Severity.Success : Severity.Warning);
+            await RefreshAsync();
+        }
+        finally { _busy.Remove(jobId); }
+    }
+
+    private static string JobTypeLabel(string type) => type switch
+    {
+        "daily_analysis" => "整日營養分析",
+        "meal_analysis" => "單餐營養分析",
+        "photo_recognition" => "食物辨識",
+        "nutrition_label_recognition" => "營養標示辨識",
+        "healthy_recipe_recommendation" => "健康食譜",
+        _ => "AI 工作"
+    };
+
+    private static string StatusLabel(string status) => status switch
+    {
+        "queued" => "排隊中",
+        "running" => "執行中",
+        "succeeded" => "已完成",
+        "failed" => "失敗",
+        "cancelled" => "已取消",
+        _ => "未知"
+    };
+
+    private static Color StatusColor(string status) => status switch
+    {
+        "succeeded" => Color.Success,
+        "failed" => Color.Error,
+        "cancelled" => Color.Default,
+        "running" => Color.Info,
+        _ => Color.Warning
+    };
+
+    private static string LocalTime(DateTime value) =>
+        (value.Kind == DateTimeKind.Local ? value : DateTime.SpecifyKind(value, DateTimeKind.Utc).ToLocalTime())
+            .ToString("yyyy/MM/dd HH:mm");
+
+    public async ValueTask DisposeAsync()
+    {
+        _pollCancellation.Cancel();
+        if (_pollTask is not null)
+        {
+            try { await _pollTask; }
+            catch (OperationCanceledException) { }
+        }
+        _pollCancellation.Dispose();
+    }
+}

@@ -1,0 +1,109 @@
+@using WEB_HSN.Components.Base
+@inherits LayoutComponentCommonBase
+@inject NavigationManager NavManager
+@inject IHsnService HsnService
+@implements IDisposable
+
+<MudThemeProvider Theme="Theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="hsn-app @(_experienceMode == "senior_friendly" ? "senior-friendly" : "")" @onkeydown="HandleKey">
+    <a class="hsn-skip" href="#hsn-content">跳到主要內容</a>
+    <header class="hsn-topbar">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Primary" Class="hsn-nav-toggle"
+                       aria-label="開啟功能選單" aria-controls="hsn-sidebar" aria-expanded="@(_open ? "true" : "false")"
+                       OnClick="ToggleDrawer" />
+        <a class="hsn-topbar-title" href="/">居家智慧營養監測系統</a>
+        <div class="hsn-session">
+            <a class="hsn-user" href="/profile">
+                <MudIcon Icon="@Icons.Material.Outlined.AccountCircle" Size="Size.Small" />
+                <span>@(AuthInfo?.RequestUserName ?? AuthInfo?.RequestUserId)</span>
+            </a>
+            <form action="/api/auth/logout" method="post">
+                <AntiforgeryToken />
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Text" Color="Color.Default" Size="Size.Small">登出</MudButton>
+            </form>
+        </div>
+    </header>
+    @if (_open)
+    {
+        <button type="button" class="hsn-mobile-overlay" @onclick="ToggleDrawer" aria-label="關閉功能選單"></button>
+    }
+    <aside id="hsn-sidebar" class="hsn-sidebar @(_open ? "is-open" : "")" aria-label="功能選單">
+        <a class="hsn-brand" href="/">
+            <span class="hsn-brand-icon"><MudIcon Icon="@Icons.Material.Outlined.FavoriteBorder" /></span>
+            <span>居家營養監測<span class="hsn-brand-sub">飲食與健康紀錄</span></span>
+        </a>
+        <MudNavMenu>
+            @foreach (var item in Menu)
+            {
+                <MudNavLink Href="@item.Url" Match="@(item.Url == "/" ? NavLinkMatch.All : NavLinkMatch.Prefix)" Icon="@item.Icon">
+                    @item.Label
+                </MudNavLink>
+            }
+            @if (AdminUiPolicy.IsAdmin(AuthInfo?.RequestUserRoles))
+            {
+                <MudNavLink Href="/usage-report" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Outlined.AdminPanelSettings">本機使用報表</MudNavLink>
+            }
+        </MudNavMenu>
+    </aside>
+    <main id="hsn-content" class="hsn-main" tabindex="-1">
+        <CascadingValue Value="@AuthInfo">
+            @Body
+        </CascadingValue>
+    </main>
+</div>
+
+@code {
+    private static readonly MudTheme Theme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#146b58", Secondary = "#546760", Success = "#146b58",
+            Info = "#2d655d", Warning = "#856020", Error = "#a13c3b",
+            Background = "#f2f6f4", Surface = "#ffffff",
+            TextPrimary = "#192d27", TextSecondary = "#556962"
+        }
+    };
+    private static readonly (string Label, string Url, string Icon)[] Menu =
+    [
+        ("數據總覽", "/", Icons.Material.Outlined.Dashboard),
+        ("拍照上傳", "/recognition", Icons.Material.Outlined.AddAPhoto),
+        ("飲食日誌", "/diet-log", Icons.Material.Outlined.ReceiptLong),
+        ("AI 工作", "/jobs", Icons.Material.Outlined.PendingActions),
+        ("固定配方", "/nutrition-products", Icons.Material.Outlined.Inventory2),
+        ("營養警示", "/alerts", Icons.Material.Outlined.Notifications),
+        ("健康趨勢", "/health-records", Icons.Material.Outlined.ShowChart),
+        ("健康食譜", "/healthy-recipes", Icons.Material.Outlined.RestaurantMenu),
+        ("個人檔案", "/profile", Icons.Material.Outlined.PersonOutline),
+        ("衛教單張", "/health-education", Icons.Material.Outlined.MenuBook)
+    ];
+
+    private bool _open;
+    private string _experienceMode = "standard";
+
+    private void ToggleDrawer() => _open = !_open;
+    private void HandleKey(KeyboardEventArgs args) { if (args.Key == "Escape") _open = false; }
+    protected override void OnInitialized() => NavManager.LocationChanged += CloseDrawer;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var employeeId = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId;
+        if (string.IsNullOrWhiteSpace(employeeId)) return;
+        var profile = await HsnService.GetUserProfileAsync(employeeId);
+        _experienceMode = profile?.ExperienceMode == "senior_friendly" ? "senior_friendly" : "standard";
+        StateHasChanged();
+    }
+
+    private void CloseDrawer(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (!_open) return;
+        _open = false;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => NavManager.LocationChanged -= CloseDrawer;
+}

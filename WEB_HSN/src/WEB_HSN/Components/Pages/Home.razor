@@ -1,0 +1,219 @@
+@page "/"
+@using System.Globalization
+@inject IHsnService HsnService
+
+<section class="hsn-page hsn-dashboard">
+    @if (AccessStatus == "denied")
+    {
+        <MudAlert Severity="Severity.Warning" Class="mb-2">此帳號沒有權限開啟該頁面，已返回數據總覽。</MudAlert>
+    }
+    <header class="hsn-page-heading">
+        <div>
+            <h1>數據總覽</h1>
+            <p>@Today.ToString("yyyy 年 M 月 d 日") · 已記錄 @_meals.Count 筆餐點</p>
+        </div>
+        <div class="hsn-actions">
+            <MudButton Href="@($"/diet-log/{Today:yyyy-MM-dd}")" Variant="Variant.Outlined" Color="Color.Primary">今日飲食日誌</MudButton>
+            <MudButton Href="/recognition" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.AddAPhoto">拍照記錄</MudButton>
+        </div>
+    </header>
+
+    @if (_isLoading)
+    {
+        <MudProgressLinear Indeterminate="true" Class="mb-3" />
+    }
+
+    <div class="hsn-section-heading">
+        <h2>今日營養攝取</h2>
+        @if (_meals.Any(meal => meal.EstimatedNutrients != 0))
+        {
+            <span class="hsn-tag">含 AI 估算</span>
+        }
+    </div>
+    <dl class="hsn-nutrients">
+        @foreach (var nutrient in MealNutrient.All)
+        {
+            var amount = nutrient.Sum(_meals);
+            <div class="hsn-surface hsn-nutrient @(nutrient.Bit == 1 ? "hsn-nutrient-feature" : "")">
+                <dt>@nutrient.Label</dt>
+                <dd>@amount.Display <small>@nutrient.Unit</small></dd>
+            </div>
+        }
+    </dl>
+    @if (EnergyMessage is not null || MissingMeals > 0)
+    {
+        <div class="hsn-nutrition-meta">
+            @if (EnergyMessage is { } energy) { <span>@energy</span> }
+            @if (MissingMeals > 0) { <span>@MissingMeals 筆餐點的部分營養尚無數值。</span> }
+        </div>
+    }
+
+    <div class="hsn-dashboard-grid">
+        <div class="hsn-stack">
+            <section class="hsn-surface hsn-panel" aria-labelledby="trend-heading">
+                <div class="hsn-section-heading">
+                    <h2 id="trend-heading">營養攝取趨勢</h2>
+                    <div class="hsn-actions">
+                        <MudSelect T="int" @bind-Value="_metric" Label="營養項目" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-0" Style="min-width:130px;">
+                            @for (var i = 0; i < MealNutrient.All.Count; i++)
+                            {
+                            var index = i;
+                            var label = MealNutrient.All[index].Label;
+                            <MudSelectItem Value="@index">@label</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <div class="hsn-segment" aria-label="日誌日期區間">
+                            <button type="button" aria-pressed="@(_days == 7 ? "true" : "false")" @onclick="() => _days = 7">7 日</button>
+                            <button type="button" aria-pressed="@(_days == 30 ? "true" : "false")" @onclick="() => _days = 30">30 日</button>
+                        </div>
+                    </div>
+                </div>
+
+                @{
+                    var trend = Trend();
+                    var present = trend.Where(day => day.Amount.HasValue).Select(day => day.Amount.GetValueOrDefault()).ToArray();
+                }
+                @if (present.Length == 0)
+                {
+                    <p class="hsn-empty">這段期間還沒有@(Current.Label)紀錄。</p>
+                }
+                else
+                {
+                    var maximum = Math.Max(1, present.Max());
+                    <div class="hsn-chart-dategrid" style="@($"grid-template-columns:repeat({_days},minmax(0,1fr));")" aria-label="@($"{Current.Label}攝取趨勢")">
+                        @foreach (var day in trend)
+                        {
+                            var date = day.Date;
+                            var text = day.Amount.HasValue ? $"{day.Amount:0.##} {Current.Unit}" : "未記錄";
+                            <a class="hsn-chart-day @(date == Today ? "is-today" : "")"
+                               href="@($"/diet-log/{date:yyyy-MM-dd}")" title="@($"{date:M/d}　{text}")" aria-label="@($"{date:M/d} {Current.Label} {text}")">
+                                <span class="hsn-chart-track">
+                                    @if (day.Amount.HasValue)
+                                    {
+                                        <span class="hsn-chart-bar" style="@Bar(day.Amount.Value, maximum)"></span>
+                                    }
+                                </span>
+                                @if (_days == 7 || date == Today || date.Day % 5 == 0) { <span>@date.ToString("M/d")</span> }
+                            </a>
+                        }
+                    </div>
+                    <div class="hsn-chart-stats">
+                        <span>有紀錄的日平均 <strong>@present.Average().ToString("0.##") @Current.Unit</strong></span>
+                        @if (_targets is not null && Current.Target(_targets) is { } target)
+                        {
+                            <span>自訂目標 <strong>@target.ToString("0.##") @Current.Unit</strong></span>
+                        }
+                    </div>
+                }
+            </section>
+            <section class="hsn-surface hsn-panel hsn-brief" aria-labelledby="daily-brief">
+                <h2 id="daily-brief">今日飲食評估</h2>
+                <p>@TaiwanFoodDisplay.Text(_dailyJob?.SummaryText ?? "在飲食日誌查看今日分析。")</p>
+                @if (!string.IsNullOrWhiteSpace(_dailyJob?.SummaryText)) { <AiHealthNotice /> }
+                <MudButton Href="@($"/diet-log/{Today:yyyy-MM-dd}")" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small">查看今日分析</MudButton>
+            </section>
+        </div>
+        <div class="hsn-stack">
+            <section class="hsn-surface hsn-panel" aria-labelledby="today-meals">
+                <div class="hsn-section-heading">
+                    <h2 id="today-meals">今日餐點</h2>
+                    <div class="hsn-actions"><MudButton Href="@($"/diet-log/{Today:yyyy-MM-dd}")" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small">查看全部</MudButton></div>
+                </div>
+                @if (_meals.Count == 0 && !_isLoading)
+                {
+                    <p class="hsn-empty">今天還沒記錄餐點。</p>
+                }
+                else
+                {
+                    <ul class="hsn-meal-list">
+                        @foreach (var meal in _meals.Take(4))
+                        {
+                            <li>
+                                <a class="hsn-meal-row" href="@($"/meal/{meal.LogId}/{Today:yyyy-MM-dd}")">
+                                    @if (!string.IsNullOrEmpty(meal.PhotoBase64))
+                                    {
+                                        <img class="hsn-meal-thumb" alt="" src="@($"data:image/jpeg;base64,{meal.PhotoBase64}")" />
+                                    }
+                                    else
+                                    {
+                                        <span class="hsn-meal-thumb"><MudIcon Icon="@Icons.Material.Outlined.Restaurant" Size="Size.Small" /></span>
+                                    }
+                                    <span><strong>@TaiwanFoodDisplay.Text(meal.MealName ?? "餐點")</strong><small>@meal.MealType</small></span>
+                                    <span>@(MealNutrient.All[0].Net(meal) is decimal value ? $"{value:0.##} kcal" : "—")</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+            <section class="hsn-surface hsn-panel hsn-brief" aria-labelledby="recipes-heading">
+                <h2 id="recipes-heading">個人化健康食譜</h2>
+                <p>@TaiwanFoodDisplay.Text(_recipeJob?.SummaryText ?? "依餐別、取得方式與飲食限制找搭配。")</p>
+                <MudButton Href="/healthy-recipes" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small">查看健康食譜</MudButton>
+            </section>
+        </div>
+    </div>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "access")] public string? AccessStatus { get; set; }
+    [CascadingParameter] public RequestAuthInfo? AuthInfo { get; set; }
+
+    private static DateTime Today => DateTime.Today;
+    private List<DietLogDetailDto> _meals = [];
+    private List<DietLogHistoryDto> _history = [];
+    private NutritionTargetDto? _targets;
+    private AiJobDto? _dailyJob;
+    private AiJobDto? _recipeJob;
+    private bool _isLoading = true;
+    private int _days = 7;
+    private int _metric;
+
+    private MealNutrient Current => MealNutrient.All[_metric];
+    private int MissingMeals => _meals.Count(meal => MealNutrient.All.Any(n => n.Net(meal) is null));
+    private string? EnergyMessage
+    {
+        get
+        {
+            if (_targets?.Calories is not > 0) return null;
+            var energy = MealNutrient.All[0].Sum(_meals);
+            if (energy.Total > _targets.Calories)
+                return $"超出每日熱量上限 {energy.Total - _targets.Calories:0.##} kcal";
+            return $"每日熱量上限 {_targets.Calories:0.##} kcal";
+        }
+    }
+
+    private (DateTime Date, decimal? Amount)[] Trend()
+    {
+        var lookup = _history.ToLookup(row => row.Date, StringComparer.Ordinal);
+        return Enumerable.Range(0, _days).Select(index =>
+        {
+            var date = Today.AddDays(index - _days + 1);
+            var row = lookup[date.ToString("yyyy-MM-dd")].FirstOrDefault();
+            return (date, row is null ? null : Current.History(row));
+        }).ToArray();
+    }
+
+    private static string Bar(decimal amount, decimal max) => $"height:{(amount / max * 100).ToString("0.##", CultureInfo.InvariantCulture)}%;";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var id = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId;
+        if (!string.IsNullOrWhiteSpace(id))
+        {
+            var meals = HsnService.GetDietLogsAsync(id, Today);
+            var targets = HsnService.GetNutritionTargetsAsync();
+            var history = HsnService.GetDietLogHistoryAsync(id, 30);
+            var daily = HsnService.GetAiJobsAsync(status: "succeeded", limit: 1, jobType: "daily_analysis",
+                entityId: Today.ToString("yyyy-MM-dd"));
+            var recipe = HsnService.GetAiJobsAsync(status: "succeeded", limit: 1, jobType: "healthy_recipe_recommendation");
+            await Task.WhenAll(meals, targets, history, daily, recipe);
+            _meals = meals.Result ?? [];
+            _targets = targets.Result;
+            _history = history.Result ?? [];
+            _dailyJob = daily.Result.FirstOrDefault();
+            _recipeJob = recipe.Result.FirstOrDefault();
+        }
+        _isLoading = false;
+    }
+}

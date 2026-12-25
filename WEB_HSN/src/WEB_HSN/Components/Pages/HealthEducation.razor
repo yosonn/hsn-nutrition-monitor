@@ -1,0 +1,140 @@
+@page "/health-education"
+@inject IHsnService HsnService
+
+<div class="hsn-page">
+    <header class="hsn-page-heading"><div><h1>衛教單張</h1><p>從日常飲食與居家量測找到可操作的做法。</p></div></header>
+    <div class="hsn-education-grid">
+        <aside class="hsn-surface hsn-panel" aria-label="衛教主題">
+            <label class="hsn-search-label" for="leaflet-search">搜尋衛教</label>
+            <input id="leaflet-search" class="hsn-input" type="search" placeholder="例如血壓、血糖、餐盤"
+                   disabled="@(!RendererInfo.IsInteractive)" @bind="Keyword" @bind:event="oninput" />
+            <div class="hsn-topic-list">
+                @foreach (var topic in FilteredTopics)
+                {
+                    <button type="button" class="hsn-topic" disabled="@(!RendererInfo.IsInteractive)"
+                            aria-pressed="@(_selected == topic ? "true" : "false")" @onclick="() => Select(topic)">
+                        <span><small>@topic.Category</small><strong>@topic.Title</strong></span><MudIcon Icon="@Icons.Material.Outlined.ChevronRight" Size="Size.Small" />
+                    </button>
+                }
+                @if (!FilteredTopics.Any())
+                {
+                    <p class="hsn-empty">找不到相符的主題。</p>
+                }
+            </div>
+        </aside>
+        @if (_selected is { } selected)
+        {
+            <article class="hsn-surface hsn-panel hsn-leaflet" aria-labelledby="leaflet-heading">
+                <div class="hsn-tag">@selected.Category</div>
+                <h2 id="leaflet-heading">@selected.Title</h2>
+                @if (selected.Sections.Length > 0)
+                {
+                    <p class="hsn-leaflet-lead">@selected.Intro</p>
+                    @foreach (var section in selected.Sections)
+                    {
+                        <section><h3>@section.Heading</h3><p>@section.Text</p></section>
+                    }
+                    <a href="@selected.Source" target="_blank" rel="noopener noreferrer" class="hsn-source-link">@selected.Attribution ↗</a>
+                }
+                else if (_remoteLoading)
+                {
+                    <MudProgressLinear Indeterminate="true" />
+                }
+                else
+                {
+                    <p class="hsn-leaflet-text">@(_remote?.Content ?? "這張單張目前無法載入。")</p>
+                    @if (Uri.TryCreate(_remote?.FileUrl, UriKind.Absolute, out var source) && source.Scheme == Uri.UriSchemeHttps)
+                    {
+                        <a href="@source.AbsoluteUri" target="_blank" rel="noopener noreferrer" class="hsn-source-link">開啟附件 ↗</a>
+                    }
+                    @if (_remote is null)
+                    {
+                        <MudButton OnClick="() => Select(selected)" Color="Color.Primary">重新載入</MudButton>
+                    }
+                }
+            </article>
+        }
+    </div>
+</div>
+
+@code {
+    private sealed record Section(string Heading, string Text);
+    private sealed record Topic(string Category, string Title, string Intro, Section[] Sections, string Source, string Attribution, string? LeafletId = null);
+
+    private static readonly Topic[] Articles =
+    [
+        new("日常營養", "均衡飲食原則", "用「我的餐盤」檢查平常的一餐，從最容易補上的食物類別開始。",
+            [
+                new("看主食和蔬菜的比例", "把飯、麵或全穀雜糧和蔬菜分開看。國健署建議飯量與蔬菜量相近，蔬菜比水果多。便當的配菜格很小時，可以另外搭一份蔬菜。"),
+                new("搭配蛋白質與其他類別", "餐點可從豆、魚、蛋、肉選擇適合自己的來源，再把水果、乳品及堅果種子分散到一天中。選擇時可看無調味的原味食物與無加糖飲品。"),
+                new("把份量留在飲食日誌", "拍照時把主食、配菜及飲料一起放入畫面。包裝食品可把每份重量和吃了幾份寫入日誌。")
+            ], "https://www.hpa.gov.tw/3821/ebc", "國民健康署｜每日飲食指南與我的餐盤"),
+        new("糖尿病", "認識糖尿病與飲食紀錄", "把血糖、餐點和量測時間放在一起，回診時更容易看懂數值變化。",
+            [
+                new("記下量測時間與餐點", "依照照護團隊安排量血糖，註明是空腹或餐後，並記下量測時間。餐點記錄包含飯、麵、地瓜、飲料和點心的品項及份量。"),
+                new("先看主食和飲品", "同一餐有兩種主食時，一起記錄其份量。購買飲料和包裝點心時查看份數與碳水化合物標示，再用實際吃的份量換算。"),
+                new("回診帶上看不懂的變化", "可整理最近幾天的血糖、用藥、活動量和餐點。若數值或身體狀況反覆出現異常，聯繫照護團隊確認後續處理。")
+            ], "https://www.hpa.gov.tw/1205/s", "國民健康署｜糖尿病與我手冊"),
+        new("高血壓", "血壓控制指南", "在固定時段量測，能讓一週內的血壓紀錄更容易比較。",
+            [
+                new("使用居家血壓 722", "連續 7 天，早晚各量 1 回，每一回量 2 次。以同一隻手臂量測，兩次間隔約 1 分鐘，記下收縮壓、舒張壓與時間。"),
+                new("準備好再量", "量測前坐著休息至少 5 分鐘，雙腳平放地面。把正確尺寸的袖帶戴在裸露的上臂，手臂放在和心臟等高的位置，量測時保持安靜。"),
+                new("把紀錄帶去回診", "保留每次量測的原值和時間。可到健康紀錄趨勢查看收縮壓、舒張壓及原始紀錄。")
+            ], "https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=4878&pid=18903", "國民健康署｜居家血壓 722"),
+        new("腎臟照護", "慢性腎臟病的備餐與標示", "把照護團隊給的個人份量與飲食目標用在採買、外食及記錄。",
+            [
+                new("把個人目標帶到廚房", "鉀、磷、鈉、蛋白質及水分的安排會隨腎功能、檢驗和治療改變。備餐前可把照護團隊提供的食材、份量與調味方式寫在一張清單。"),
+                new("看每份標示和實際食用份數", "包裝食品先找每份大小、鈉和配料表。低鈉鹽可能以氯化鉀替代部分鈉鹽，使用前依個人飲食計畫核對配料。"),
+                new("把成分與份量記得更清楚", "外食可請店家將醬汁另外裝，保留配料或包裝資訊。回診時，和飲食日誌一起核對實際吃的份量。")
+            ], "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/healthy-eating-adults-chronic-kidney-disease", "美國 NIDDK｜慢性腎臟病成人的健康飲食")
+    ];
+
+    private readonly List<Topic> _extra = [];
+    private Topic? _selected = Articles[0];
+    private string _keyword = "";
+    private bool _remoteLoading;
+    private HealthLeafletContentDto? _remote;
+
+    private string Keyword
+    {
+        get => _keyword;
+        set
+        {
+            _keyword = value ?? "";
+            if (_selected is null || !FilteredTopics.Contains(_selected)) _selected = FilteredTopics.FirstOrDefault(topic => topic.LeafletId is null);
+        }
+    }
+
+    private IEnumerable<Topic> FilteredTopics => Articles.Concat(_extra).Where(topic =>
+        string.IsNullOrWhiteSpace(_keyword) || $"{topic.Category} {topic.Title} {topic.Intro}".Contains(_keyword.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var groups = await HsnService.GetHealthLeafletsAsync();
+            foreach (var group in groups ?? [])
+            foreach (var sheet in group.Sheets ?? [])
+            {
+                if (Articles.Any(topic => topic.Title.StartsWith(sheet.SheetName, StringComparison.Ordinal))) continue;
+                _extra.Add(new Topic(group.DiseaseName, sheet.SheetName, "", [], "", "", sheet.LeafletId));
+            }
+        }
+        catch (HttpRequestException) { }
+    }
+
+    private async Task Select(Topic topic)
+    {
+        _selected = topic;
+        _remote = null;
+        _remoteLoading = topic.LeafletId is not null;
+        if (topic.LeafletId is null) return;
+        try
+        {
+            var result = await HsnService.DownloadHealthLeafletAsync(topic.LeafletId);
+            if (_selected == topic) _remote = result;
+        }
+        catch (HttpRequestException) { }
+        finally { if (_selected == topic) _remoteLoading = false; }
+    }
+}

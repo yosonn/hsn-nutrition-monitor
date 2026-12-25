@@ -1,0 +1,22 @@
+<Project>
+  <!-- Share the production algorithms, without loading the DDM, SQL, login or job services. -->
+  <PropertyGroup>
+    <ExpoDdm>$(MSBuildThisFileDirectory)../API_HSN_DDM/src/API_HSN_DDM/</ExpoDdm>
+    <ExpoShared>$(MSBuildThisFileDirectory)../Shared/</ExpoShared>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ExpoDdm)Configs/QwenVlmOptions.cs;$(ExpoDdm)Contracts/CanonicalAiContracts.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(ExpoDdm)Services/BoundedHttpContentReader.cs;$(ExpoDdm)Services/ImageInputValidator.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(ExpoDdm)Services/QwenVlmLimits.cs;$(ExpoDdm)Services/QwenVlmErrors.cs;$(ExpoDdm)Services/QwenVlmImageRecognitionProvider.cs;$(ExpoDdm)Services/QwenVlmResponseNormalizer.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(ExpoDdm)Services/FoodNutritionReference.cs;$(ExpoDdm)Services/MixedMealNutritionReference.cs;$(ExpoDdm)Services/MixedMealCoverage.cs;$(ExpoDdm)Services/MealNutritionEstimator.cs" Link="Shared/%(Filename)%(Extension)" />
+    <!-- Run the same single-meal builder, validation and safety filter without starting a worker. -->
+    <Compile Include="$(ExpoDdm)Services/LocalHealthyRecipes.cs;$(ExpoDdm)Services/LocalMealReport.cs;$(ExpoDdm)Services/LocalReportRanker.cs;$(ExpoDdm)Services/FoodSafetyWorkflow.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(ExpoDdm)Services/LocalNutritionJobPolicy.cs;$(ExpoDdm)Services/NutritionJobContextPolicy.cs;$(ExpoDdm)Services/DifyWorkflowErrors.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(ExpoDdm)Dtos/HsnDto.cs;$(ExpoDdm)Dtos/Hsn/AiJobDto.cs;$(ExpoDdm)Dtos/Hsn/NutritionAlertDto.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(ExpoDdm)Services/LeftoverComposition.cs;$(ExpoShared)LeftoverAmounts.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(ExpoShared)FoodSafety.cs;$(ExpoShared)MealEstimateNotes.cs;$(ExpoShared)MealPhotoFormat.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../WEB_HSN/src/WEB_HSN/Services/Hsn/TaiwanFoodDisplay.cs" Link="Shared/TaiwanFoodDisplay.cs" />
+    <!-- Public reference data only. Never execute the seed or serve it as a web asset. -->
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../db/91_seed_food_safety.sql" LogicalName="Expo.FoodSafety.Seed" />
+  </ItemGroup>
+</Project>

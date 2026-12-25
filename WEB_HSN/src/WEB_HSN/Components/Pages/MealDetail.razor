@@ -1,0 +1,1132 @@
+@page "/meal/{LogId}/{Date}"
+@using HSN.Leftovers
+@using System.Globalization
+@implements IDisposable
+@inject IHsnService HsnService
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+<InputFile id="leftoverGalleryInput" accept="image/*" OnChange="HandleLeftoverUpload" style="display:none;" />
+<InputFile id="leftoverCameraInput" accept="image/*" capture="environment" OnChange="HandleLeftoverUpload" style="display:none;" />
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="pb-16 mt-4">
+
+    @if (_isLoading)
+    {
+        <div class="d-flex flex-column align-center justify-center" style="height:60vh;">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+            <MudText Typo="Typo.body2" Color="Color.Default" Class="mt-4">載入中...</MudText>
+        </div>
+    }
+    else if (_meal == null)
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-4">找不到此飲食紀錄。</MudAlert>
+        <MudButton Color="Color.Primary" OnClick="GoBack">返回</MudButton>
+    }
+    else
+    {
+        <div class="mb-4">
+            <MudButton StartIcon="@Icons.Material.Filled.ArrowBack" Color="Color.Primary"
+                       OnClick="GoBack" Class="px-0">
+                返回 @(_meal.RecordDate?.ToString("yyyy-MM-dd"))
+            </MudButton>
+        </div>
+
+        @if (_isEditing)
+        {
+            <div class="mb-4 d-flex align-center gap-3 flex-wrap">
+                <MudTextField @bind-Value="_editName" Label="餐點名稱" Variant="Variant.Outlined"
+                              Style="flex:1; min-width:160px;" />
+                <MudSelect T="string" @bind-Value="_editMealType" Label="餐別"
+                           Variant="Variant.Outlined" Style="width:110px;" Class="mobile-full">
+                    @foreach (var mt in new[] { "早餐", "午餐", "晚餐", "點心", "宵夜" })
+                    {
+                        <MudSelectItem Value="@mt">@mt</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+        }
+        else
+        {
+            <div class="mb-4 d-flex align-center flex-wrap gap-2">
+                <MudText Typo="Typo.h5" Style="font-weight:bold; word-break:break-word;">@TaiwanFoodDisplay.Text(_meal.MealName)</MudText>
+                <MudChip T="string" Color="Color.Default" Size="Size.Small">@_meal.MealType</MudChip>
+            </div>
+        }
+
+        <div class="hsn-meal-hero @(string.IsNullOrEmpty(_meal.PhotoBase64) ? "" : "hsn-meal-hero-photo")">
+            @if (!string.IsNullOrEmpty(_meal.PhotoBase64))
+            {
+                <figure class="hsn-meal-image">
+                    <img src="@($"data:image/jpeg;base64,{_meal.PhotoBase64}")" alt="@TaiwanFoodDisplay.Text(_meal.MealName)" />
+                </figure>
+            }
+            <section class="hsn-surface hsn-meal-summary" aria-labelledby="meal-advice-heading">
+                <h2 id="meal-advice-heading">本餐分析</h2>
+                <AnalysisModeInfo Job="_analysisJob" />
+                <p aria-live="polite">@(NutritionReportMarkup.Summary(MealSummary) ?? "建立分析後，這裡會顯示本餐重點。")</p>
+                @if (_foodConflicts.Length == 0 && HasMealAdvice) { <AiHealthNotice /> }
+                <div class="hsn-actions">
+                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary"
+                               Disabled="@(_queueingMealAnalysis || (_analysisJob is not null && !AiJobPresentationPolicy.IsTerminal(_analysisJob.Status)))"
+                               OnClick="QueueMealAnalysisAsync">
+                        @(_queueingMealAnalysis ? "排入中…" : _analysisJob?.Status == "succeeded" ? "更新本餐分析" : "建立單餐分析工作")
+                    </MudButton>
+                    <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Primary"
+                               OnClick="OpenMealAnalysisDialog">
+                        查看本餐詳細分析
+                    </MudButton>
+                </div>
+                <AnalysisHistory JobType="meal_analysis" EntityId="@LogId" Latest="@_analysisJob" />
+            </section>
+        </div>
+
+        @if (_isEditing && _editNutrition is not null)
+        {
+            <MudText Typo="Typo.h6" Class="mb-3">校正原餐營養</MudText>
+            <MudText Typo="Typo.caption" Class="mb-3 d-block">依包裝標示或配方填寫。留空會標為未知。</MudText>
+            <MudGrid Class="mb-4">
+                <MudItem xs="6" sm="4"><MudNumericField T="decimal?" Min="0" Label="原餐熱量 kcal" @bind-Value="_editNutrition.Calories" /></MudItem>
+                <MudItem xs="6" sm="4"><MudNumericField T="decimal?" Min="0" Label="原餐蛋白質 g" @bind-Value="_editNutrition.Protein" /></MudItem>
+                <MudItem xs="6" sm="4"><MudNumericField T="decimal?" Min="0" Label="原餐碳水 g" @bind-Value="_editNutrition.Carbs" /></MudItem>
+                <MudItem xs="6" sm="4"><MudNumericField T="decimal?" Min="0" Label="原餐脂肪 g" @bind-Value="_editNutrition.Fat" /></MudItem>
+                <MudItem xs="6" sm="4"><MudNumericField T="decimal?" Min="0" Label="原餐鈉 mg" @bind-Value="_editNutrition.Sodium" /></MudItem>
+                <MudItem xs="6" sm="4"><MudNumericField T="decimal?" Min="0" Label="原餐纖維 g" @bind-Value="_editNutrition.Fiber" /></MudItem>
+            </MudGrid>
+        }
+        @if (_foodConflicts.Length > 0)
+        {
+            <section aria-label="本餐飲食衝突">
+                <h2>本餐飲食衝突</h2>
+                <small class="hsn-muted">依目前的個人設定比對</small>
+                <FoodConflictList Items="_foodConflicts" />
+            </section>
+        }
+        <div class="hsn-section-heading">
+            <h2>@(MealNutrient.HasLeftover(_meal) ? "淨攝取營養" : "本餐營養")</h2>
+            @if (_estimatingNutrition)
+            {
+                <span class="hsn-tag" role="status">估算中…</span>
+            }
+            else if (_meal.EstimatedNutrients > 0)
+            {
+                <span class="hsn-tag">AI 估算</span>
+            }
+            @if (!_estimatingNutrition && _meal.CanEstimateNutrition)
+            {
+                <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary"
+                           OnClick="EstimateCurrentMealAsync">補算營養</MudButton>
+            }
+        </div>
+        <dl class="hsn-nutrients hsn-meal-nutrients">
+            @foreach (var item in MealMetrics)
+            {
+                <div class="hsn-surface hsn-nutrient">
+                    <dt>@item.Label</dt>
+                    <dd aria-label="@($"{item.Label} {DisplayNutrient(item.Value)} {item.Unit}")">
+                        @DisplayNutrient(item.Value) <small>@item.Unit</small>
+                    </dd>
+                </div>
+            }
+        </dl>
+
+        @if (_meal.EstimatedNutrients > 0 && MealNutritionDisplayPolicy.EstimateScope(_meal.WarningsJson, _meal.Sodium.HasValue) is { } scope)
+        {
+            <p class="hsn-muted">@scope</p>
+        }
+
+        @if (MealNutrient.HasLeftover(_meal))
+        {
+            <MudPaper Class="pa-4 mb-5 rounded-lg" Elevation="0"
+                      Style="background-color:#edf4f0; border-left:6px solid #90b6aa;">
+                <div class="d-flex align-center mb-2">
+                    <MudIcon Icon="@Icons.Material.Filled.RestaurantMenu" Color="Color.Primary" Class="mr-2" />
+                    <MudText Typo="Typo.subtitle2" Style="font-weight:bold; color:#1c5147;">
+                        已扣除本餐剩食
+                    </MudText>
+                </div>
+                <div class="d-flex flex-wrap gap-4 mb-3">
+                    <MudText Typo="Typo.body2">原始熱量：<b>@DisplayNutrient(_meal.TotalCalories)</b> kcal</MudText>
+                    <MudText Typo="Typo.body2" Style="color:#49645b;">剩食扣除：<b>@DisplayNutrient(_meal.DeductedCalories)</b> kcal</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Primary">淨攝取：<b>@DisplayNutrient(NetCalories)</b> kcal</MudText>
+                    @if (_meal.FoodWeight.HasValue)
+                    {
+                        <MudText Typo="Typo.body2">原餐重量：<b>@_meal.FoodWeight.Value.ToString("N1")</b> g</MudText>
+                    }
+                    @if (_meal.LeftoverWeight.HasValue)
+                    {
+                        <MudText Typo="Typo.body2" Style="color:#49645b;">剩食重量：<b>@_meal.LeftoverWeight.Value.ToString("N1")</b> g</MudText>
+                    }
+                    @if (_meal.FoodWeight is decimal initialWeight && initialWeight > 0 && _meal.LeftoverWeight is decimal remainingWeight)
+                    {
+                        <MudText Typo="Typo.body2">剩食比例：<b>@((remainingWeight / initialWeight).ToString("P1"))</b></MudText>
+                    }
+                </div>
+                @if (_savedLeftover is { } saved && !_isLeftoverMode)
+                {
+                    <section aria-label="已存食材剩食" class="mb-3">
+                        <MudSimpleTable Dense="true" Elevation="0">
+                            <thead><tr><th scope="col">食材</th><th scope="col">剩餘比例</th><th scope="col">估算重量</th></tr></thead>
+                            <tbody>
+                                @foreach (var part in saved.Components)
+                                {
+                                    <tr>
+                                        <th scope="row">@TaiwanFoodDisplay.Text(part.Name)</th>
+                                        <td>@(part.RemainingPercent is decimal pct ? $"{pct:0.##}%" : "—")</td>
+                                        <td>@(part.EstimatedRemainingWeight is decimal grams ? $"{grams:0.#} g" : "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </MudSimpleTable>
+                    </section>
+                }
+                <details class="hsn-group-advice">
+                    <summary>查看六項扣除量</summary>
+                    <div class="hsn-toolbar mt-2">
+                        @foreach (var nutrient in MealNutrient.All)
+                        {
+                            var deducted = nutrient.Deducted(_meal);
+                            <MudText Typo="Typo.caption">@nutrient.Label <b>@(deducted.HasValue ? $"{deducted.Value:0.##} {nutrient.Unit}" : "—")</b></MudText>
+                        }
+                    </div>
+                </details>
+                @if (!_isLeftoverMode && !_isEditing)
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Class="mt-2"
+                               StartIcon="@Icons.Material.Filled.Edit" OnClick="EnterLeftoverMode">
+                        編輯剩食紀錄
+                    </MudButton>
+                }
+                <MudButton Variant="Variant.Text" Size="Size.Small" Class="mt-2"
+                           StartIcon="@Icons.Material.Filled.PendingActions"
+                           OnClick='@(() => Nav.NavigateTo("/jobs"))'>
+                    查看 AI 工作狀態
+                </MudButton>
+                @if (!string.IsNullOrEmpty(_meal.LeftoverPhotoBase64))
+                {
+                    <MudImage Src="@($"data:image/jpeg;base64,{_meal.LeftoverPhotoBase64}")"
+                              Width="120" Height="120"
+                              ObjectFit="ObjectFit.Cover" Class="rounded-lg mt-3" />
+                }
+            </MudPaper>
+        }
+        @if (_isAnalyzingLeftover)
+        {
+            <MudPaper Class="pa-4 mb-5 rounded-lg d-flex flex-column align-center" Elevation="0"
+                      Style="background-color:#edf4f0;">
+                <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Medium" />
+                <MudText Typo="Typo.body2" Class="mt-2" Color="Color.Default">正在處理剩食資料...</MudText>
+            </MudPaper>
+        }
+        @if (_isLeftoverMode)
+        {
+            var values = LeftoverValues;
+            <MudPaper Class="pa-5 mb-5 d-flex flex-column align-center justify-center border-dashed mud-border-primary"
+                      Elevation="0" Style="border-width:2px; background-color:#f6f9f7;">
+                <MudIcon Icon="@Icons.Material.Filled.NoFood" Size="Size.Large" Color="Color.Primary" />
+                <MudText Typo="Typo.h6" Class="mt-3">@(_meal.IsLeftover == true ? "編輯剩食" : "上傳剩食照片")</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Default" Class="mb-4">
+                    @(_meal.IsLeftover == true ? "可修改下方剩食資料，或選擇新的餐後照片。" : "選擇餐後照以估算各食材剩下的份量。")
+                </MudText>
+                <div class="w-100 d-flex gap-3 px-2">
+                    <div style="flex:1;">
+                        <MudButton HtmlTag="label" for="@(CanUploadLeftover ? "leftoverGalleryInput" : null)" Variant="Variant.Outlined" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.PhotoLibrary" FullWidth="true" Disabled="@(!CanUploadLeftover)">相簿</MudButton>
+                    </div>
+                    <div style="flex:1;">
+                        <MudButton HtmlTag="label" for="@(CanUploadLeftover ? "leftoverCameraInput" : null)" Variant="Variant.Filled" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.CameraAlt" FullWidth="true" Disabled="@(!CanUploadLeftover)">相機</MudButton>
+                    </div>
+                </div>
+                @if (_meal.IsLeftover == true && _savedLeftover is null && _leftoverPhoto is null
+                      && !string.IsNullOrEmpty(_meal.LeftoverPhotoBase64) && !string.IsNullOrEmpty(_meal.PhotoBase64))
+                {
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Disabled="@(!CanUploadLeftover)"
+                               OnClick="PreviewStoredLeftoverAsync" Class="mt-2">用已存餐後照估算食材</MudButton>
+                }
+                @if (_leftoverPhoto is not null)
+                {
+                    <MudImage Src="@($"data:{_leftoverPhotoType};base64,{Convert.ToBase64String(_leftoverPhoto)}")"
+                              Alt="餐後照片預覽" Width="200" Height="160" ObjectFit="ObjectFit.Contain" Class="mt-2" />
+                    @if (_leftoverPreview is { Status: "different" })
+                    {
+                        <MudAlert id="leftover-preview" Severity="Severity.Error" Class="w-100 my-2">
+                            餐前與餐後照片看起來是不同餐點。請重新拍攝原本那一餐的剩食，這張照片無法儲存。
+                            <AiHealthNotice />
+                        </MudAlert>
+                    }
+                    else if (_leftoverPreview is { Status: "estimated", RemainingPercent: int percent } photoEstimate)
+                    {
+                        <MudAlert id="leftover-preview" Severity="Severity.Info" Class="w-100 my-2">
+                            照片估算剩食約 @percent%。
+                            @if (photoEstimate.Amounts?.Weight is decimal weight)
+                            {
+                                <span>約 @DisplayNutrient(weight) g。</span>
+                            }
+                            else
+                            {
+                                <span>原餐沒有重量時，可填入秤重值。</span>
+                            }
+                        </MudAlert>
+                    }
+                    else if (_leftoverPreview is { Status: "uncertain" })
+                    {
+                        <MudAlert id="leftover-preview" Severity="Severity.Warning" Class="w-100 my-2">
+                            @(_leftoverDraft is not null
+                                ? "部分食材的剩食份量看不清楚。可補填各項比例，或直接輸入已知的重量與營養。"
+                                : "這組照片還無法估出剩食比例。可以重拍整份餐點，或填寫實際重量。")
+                            <AiHealthNotice />
+                        </MudAlert>
+                    }
+                    else if (_leftoverPreview is { Status: "missing_before" })
+                    {
+                        <MudAlert id="leftover-preview" Severity="Severity.Info" Class="w-100 my-2">
+                            這筆紀錄沒有可比對的餐前照，可以直接填寫剩食重量。
+                        </MudAlert>
+                    }
+                    else if (_leftoverPreview is { Status: "unavailable" or "busy" })
+                    {
+                        <MudAlert id="leftover-preview" Severity="Severity.Warning" Class="w-100 my-2">
+                            @(_leftoverPreview.Status == "busy"
+                                ? "照片比對目前忙碌，請稍後重試，或移除照片後手動記錄。"
+                                : "暫時無法比對照片，請重試，或移除照片後手動記錄。")
+                        </MudAlert>
+                        <MudButton Color="Color.Primary" Variant="Variant.Text" Disabled="@_isAnalyzingLeftover"
+                                   OnClick="RetryLeftoverPreviewAsync">重試比對</MudButton>
+                    }
+                    @if (!_isAnalyzingLeftover)
+                    {
+                        <MudButton Color="Color.Primary" Variant="Variant.Text" OnClick="DiscardNewLeftoverPhoto"
+                                   Class="mb-2">移除照片</MudButton>
+                    }
+                }
+                @if (_leftoverPreview?.Status != "different")
+                {
+                <MudDivider Class="my-4 w-100" />
+                @if (_leftoverDraft is { } draft)
+                {
+                    <section class="w-100 mb-4" aria-label="各食材剩食">
+                        <MudText Typo="Typo.subtitle1" Class="mb-2" Style="font-weight:bold;">各食材剩多少</MudText>
+                        <MudGrid Spacing="2">
+                            @for (var i = 0; i < draft.Components.Count; i++)
+                            {
+                                var index = i;
+                                var part = draft.Components[index];
+                                var capacity = part.OriginalAmounts.Weight * draft.WeightScale;
+                                <MudItem xs="12" md="6">
+                                    <div class="d-flex gap-2" @key="part.Name">
+                                        <label class="leftover-component-field">
+                                            <span>@TaiwanFoodDisplay.Text(part.Name) 剩餘 (%)</span>
+                                            <input type="number" inputmode="decimal" min="0" max="100" step="any"
+                                                   @bind:get='@FormatComponentInput(part.RemainingPercent, "0.##")'
+                                                   @bind:set="@(value => SetComponentInput(index, value, 100m, isWeight: false))"
+                                                   disabled="@_isAnalyzingLeftover" />
+                                        </label>
+                                        <label class="leftover-component-field">
+                                            <span>@TaiwanFoodDisplay.Text(part.Name) 估算重量 (g)</span>
+                                            <input type="number" inputmode="decimal" min="0" max='@FormatComponentInput(capacity, "G29")' step="any"
+                                                   @bind:get='@FormatComponentInput(draft.ComponentWeight(part), "0.#")'
+                                                   @bind:set="@(value => SetComponentInput(index, value, capacity, isWeight: true))"
+                                                   disabled="@(_isAnalyzingLeftover || capacity is not > 0m)" />
+                                        </label>
+                                    </div>
+                                </MudItem>
+                            }
+                        </MudGrid>
+                        @if (draft.Note is { } note)
+                        {
+                            <MudText Typo="Typo.caption" Class="mt-2">@note</MudText>
+                        }
+                        @if (draft.Components.All(part => part.RemainingPercent.HasValue) &&
+                             values is { Calories: null, Protein: null, Carbs: null, Fat: null, Sodium: null, Fiber: null })
+                        {
+                            <MudText Typo="Typo.caption" Class="mt-2">原餐或部分食材缺少營養資料，可手動補填。</MudText>
+                        }
+                    </section>
+                }
+                <MudText Typo="Typo.subtitle1" Class="align-self-start" Style="font-weight:bold;">確認剩食重量與營養</MudText>
+                <div class="weight-field mb-3 align-self-start" style="width:50%; min-width:180px;">
+                    <MudNumericField T="decimal?" Label="剩食重量 (g)" Value="@values.Weight" ValueChanged="OnLeftoverWeightChanged"
+                                     Variant="Variant.Outlined" Min="0" Step="10m"
+                                     Disabled="@_isAnalyzingLeftover"
+                                     Validation="@(new Func<decimal?, string?>(ValidateLeftover))"
+                                     HelperText="有秤重資料時，可直接填寫或修改。" />
+                </div>
+                @if (CanEstimateManualLeftover && _meal?.FoodWeight is decimal initialWeight && values.Weight is decimal leftWeight)
+                {
+                    <MudText Typo="Typo.body2">剩食比例：@((leftWeight / initialWeight).ToString("P1"))，推估攝取約 @((initialWeight - leftWeight).ToString("N1")) g</MudText>
+                }
+                <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary"
+                           Disabled="@(_isAnalyzingLeftover || (_leftoverDraft is null && !CanEstimateManualLeftover))" OnClick="EstimateManualLeftoverNutrition"
+                           Class="align-self-start mb-2">
+                    @(_leftoverDraft is not null ? "恢復六項估算值" : "依重量比例帶入估算值")
+                </MudButton>
+                @if (!ManualLeftoverValuesWithinOriginal)
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true" Class="w-100 mb-2">
+                        剩食重量或營養值不可大於原餐已知數值。
+                    </MudAlert>
+                }
+                <MudGrid Spacing="2" Class="w-100">
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="decimal?" Value="@values.Calories" ValueChanged="@(value => _leftoverOverrides = _leftoverOverrides with { Calories = value })" Label="剩食熱量 (kcal)" Min="0" Variant="Variant.Outlined" Disabled="@_isAnalyzingLeftover" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="decimal?" Value="@values.Protein" ValueChanged="@(value => _leftoverOverrides = _leftoverOverrides with { Protein = value })" Label="剩食蛋白質 (g)" Min="0" Variant="Variant.Outlined" Disabled="@_isAnalyzingLeftover" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="decimal?" Value="@values.Carbs" ValueChanged="@(value => _leftoverOverrides = _leftoverOverrides with { Carbs = value })" Label="剩食碳水化合物 (g)" Min="0" Variant="Variant.Outlined" Disabled="@_isAnalyzingLeftover" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="decimal?" Value="@values.Fat" ValueChanged="@(value => _leftoverOverrides = _leftoverOverrides with { Fat = value })" Label="剩食脂肪 (g)" Min="0" Variant="Variant.Outlined" Disabled="@_isAnalyzingLeftover" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="decimal?" Value="@values.Sodium" ValueChanged="@(value => _leftoverOverrides = _leftoverOverrides with { Sodium = value })" Label="剩食鈉 (mg)" Min="0" Variant="Variant.Outlined" Disabled="@_isAnalyzingLeftover" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="decimal?" Value="@values.Fiber" ValueChanged="@(value => _leftoverOverrides = _leftoverOverrides with { Fiber = value })" Label="剩食膳食纖維 (g)" Min="0" Variant="Variant.Outlined" Disabled="@_isAnalyzingLeftover" />
+                    </MudItem>
+                </MudGrid>
+                }
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Class="mt-3"
+                           Disabled="@(!CanSaveManualLeftover)" OnClick="SaveManualLeftoverAsync">
+                    @(_leftoverPhoto is null && _leftoverDraft is null ? "儲存手動剩食" : "儲存剩食紀錄")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                           OnClick="CancelLeftoverMode" Disabled="@_isAnalyzingLeftover" Class="mt-3">
+                    取消
+                </MudButton>
+            </MudPaper>
+        }
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.h6" Class="mb-2">辨識食材內容</MudText>
+        @if (_isEditing)
+        {
+            <MudTextField @bind-Value="_editIngredients" Label="食材（逗號分隔）"
+                          Variant="Variant.Outlined" Lines="3" Class="mb-5" />
+        }
+        else
+        {
+            <MudPaper Class="pa-4 mb-5 rounded-lg" Elevation="0" Style="background-color:#F5F5F5;">
+                @* 食材存在 DIET_LOGS.INGREDIENTS，對應 DTO 的 Ingredients；
+                   RecipeContent 是食譜內容，另一回事，從來沒有值，所以這裡永遠顯示「無食材資訊」 *@
+                <MudText Typo="Typo.body1" Style="word-break:break-all; white-space:pre-line;">
+                    @(string.IsNullOrEmpty(_meal.Ingredients) ? "無食材資訊" : TaiwanFoodDisplay.Text(_meal.Ingredients).Replace("｜", "\n"))
+                </MudText>
+            </MudPaper>
+        }
+
+        <MudText Typo="Typo.subtitle2" Style="color:#616161;" Class="mb-1">紀錄時間</MudText>
+        <MudText Typo="Typo.body2" Class="mb-4">@_meal.RecordDate?.ToString("yyyy-MM-dd HH:mm:ss")</MudText>
+
+        <MudDivider Class="my-6" />
+
+        @if (!_isEditing && !_confirmingDelete)
+        {
+            @if (!MealNutrient.HasLeftover(_meal))
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Default" Size="Size.Large" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.NoFood" OnClick="EnterLeftoverMode"
+                           Disabled="@(_isAnalyzingLeftover || _isLeftoverMode)" Class="mb-3">
+                    上傳剩食照片
+                </MudButton>
+            }
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true"
+                       StartIcon="@Icons.Material.Filled.Edit" OnClick="EnterEditMode" Disabled="@(_estimatingNutrition || _isProcessing)" Class="mb-3">
+                編輯此筆內容
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Large" FullWidth="true"
+                       StartIcon="@Icons.Material.Filled.Delete" OnClick="@(() => _confirmingDelete = true)"
+                       Disabled="@_isProcessing" Class="mb-4">
+                刪除此筆紀錄
+            </MudButton>
+        }
+        else if (_confirmingDelete)
+        {
+            <MudAlert Severity="Severity.Warning" Class="mb-3">確定要刪除此筆飲食紀錄嗎？此動作無法復原。</MudAlert>
+            <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Large" FullWidth="true"
+                       StartIcon="@Icons.Material.Filled.Delete" OnClick="DeleteMeal"
+                       Disabled="@_isProcessing" Class="mb-3">
+                @(_isProcessing ? "刪除中..." : "確認刪除")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" FullWidth="true"
+                       OnClick="@(() => _confirmingDelete = false)" Class="mb-4">
+                取消
+            </MudButton>
+        }
+        else
+        {
+            @if (_confirmingLeftoverDelete)
+            {
+                <MudAlert Severity="Severity.Warning" Class="mb-3">
+                    確定要刪除這筆剩食紀錄嗎？若有剩食照片也會一併移除，營養值會還原。
+                </MudAlert>
+                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Large" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.NoFood" OnClick="DeleteLeftover"
+                           Disabled="@_isProcessing" Class="mb-3">
+                    @(_isProcessing ? "處理中..." : "確認刪除剩食紀錄")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" FullWidth="true"
+                           OnClick="@(() => _confirmingLeftoverDelete = false)" Class="mb-4">
+                    取消
+                </MudButton>
+            }
+            else
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.Save" OnClick="SaveChanges"
+                           Disabled="@_isProcessing" Class="mb-3">
+                    @(_isProcessing ? "儲存中..." : "儲存修改")
+                </MudButton>
+                @if (_meal?.IsLeftover == true)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Large" FullWidth="true"
+                               StartIcon="@Icons.Material.Filled.NoFood"
+                               OnClick="@(() => _confirmingLeftoverDelete = true)"
+                               Disabled="@_isProcessing" Class="mb-3">
+                        刪除剩食紀錄
+                    </MudButton>
+                }
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.Close" OnClick="CancelEdit" Class="mb-4">
+                    取消編輯
+                </MudButton>
+            }
+        }
+    }
+</MudContainer>
+
+<MudDialog @bind-Visible="_showMealAnalysisDialog" Options="@(new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true, BackdropClick = true })">
+    <TitleContent>
+        <div class="d-flex align-center">
+            <MudIcon Icon="@Icons.Material.Filled.AutoAwesome" Color="Color.Primary" Class="mr-2" />
+            <MudText Typo="Typo.h6" Style="font-weight:bold; font-size:clamp(1rem, 4vw, 1.25rem);">
+                @TaiwanFoodDisplay.Text(_meal?.MealName ?? "本餐") 詳細分析
+            </MudText>
+        </div>
+    </TitleContent>
+    <DialogContent>
+        @if (_isMealAnalysisLoading)
+        {
+            <div class="d-flex flex-column align-center justify-center py-8">
+                <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
+                <MudText Typo="Typo.body2" Class="mt-4" Style="color:gray;">AI 正在分析本餐...</MudText>
+            </div>
+        }
+        else
+        {
+            <div class="hsn-report">@_mealReport</div>
+            @if (HasMealAdvice) { <AiHealthNotice /> }
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => _showMealAnalysisDialog = false)" Variant="Variant.Outlined" Color="Color.Primary">關閉</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public string LogId { get; set; } = "";
+    [Parameter] public string Date { get; set; } = "";
+    [CascadingParameter] public RequestAuthInfo? AuthInfo { get; set; }
+
+    private DietLogDetailDto? _meal;
+    private bool _isLoading = true;
+    private bool _isEditing = false;
+    private bool _isProcessing = false;
+    private bool _estimatingNutrition;
+    private int? _attemptedEstimate;
+    private string? _loadedMeal;
+    private bool _confirmingDelete = false;
+
+    private string _editName = "";
+    private string _editMealType = "";
+    private string _editIngredients = "";
+    private MealNutritionCorrectionDto? _editNutrition;
+
+    private bool _isLeftoverMode = false;
+    private bool _isAnalyzingLeftover = false;
+    private bool _confirmingLeftoverDelete = false;
+    private byte[]? _leftoverPhoto;
+    private string _leftoverPhotoFileName = "leftover.jpg";
+    private string _leftoverPhotoType = "image/jpeg";
+    private LeftoverPreviewDto? _leftoverPreview;
+    private LeftoverBreakdown? _savedLeftover;
+    private LeftoverBreakdown? _leftoverDraft;
+    private LeftoverAmounts _leftoverOverrides = new();
+    private string? _openedLeftoverVersion;
+
+    // 本餐詳細分析對話框
+    private bool _showMealAnalysisDialog;
+    private bool _isMealAnalysisLoading;
+    private bool _queueingMealAnalysis;
+    private MarkupString _mealReport;
+    private bool HasMealAdvice => _analysisJob?.Status == "succeeded" ||
+        (_analysisJob is null && !string.IsNullOrWhiteSpace(_meal?.DietaryAdvice) && _meal.DietaryAdvice != "尚無分析建議");
+    private FoodConflict[] _foodConflicts = [];
+    private AiJobDto? _analysisJob;
+    private Guid? _trackedAnalysis;
+    private string MealSummary =>
+        AiJobPresentationPolicy.AnalysisDisplay(
+            _analysisJob?.SummaryText,
+            _analysisJob switch
+            {
+                { Status: "succeeded", ReportText.Length: > 0 } => "已有詳細分析。更新本餐分析即可取得摘要。",
+                { ErrorCode: "stale_context" } => "目前餐點尚無最新分析，可在歷程查看舊版。",
+                null when _meal?.DietaryAdvice != "尚無分析建議" => _meal?.DietaryAdvice,
+                _ => null
+            }, _analysisJob?.Status);
+    private readonly CancellationTokenSource _jobTracking = new();
+
+    public void Dispose() { _jobTracking.Cancel(); _jobTracking.Dispose(); }
+
+    private void ShowAnalysisJob(AiJobDto? job)
+    {
+        _analysisJob = job;
+        if (_showMealAnalysisDialog)
+            _mealReport = NutritionReportMarkup.Render(AiJobPresentationPolicy.AnalysisDisplay(
+                job?.ReportText, job is null && _meal?.DietaryAdvice != "尚無分析建議" ? _meal?.DietaryAdvice : null,
+                job?.Status));
+        if (job is { Status: "queued" or "running" } && _trackedAnalysis != job.JobId)
+            _ = TrackAnalysisAsync(job.JobId);
+    }
+
+    private async Task TrackAnalysisAsync(Guid jobId)
+    {
+        _trackedAnalysis = jobId;
+        try
+        {
+            var latest = await AiJobPolling.WaitAsync(HsnService, jobId, _jobTracking.Token);
+            if (latest is not null && _analysisJob?.JobId == jobId)
+            {
+                ShowAnalysisJob(latest);
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        finally
+        {
+            if (_trackedAnalysis == jobId) _trackedAnalysis = null;
+        }
+    }
+
+    private decimal? Net(decimal? original, decimal? deducted) =>
+        MealNutritionDisplayPolicy.NetNullable(original, deducted, MealNutrient.HasLeftover(_meal));
+    private static string DisplayNutrient(decimal? value) => value?.ToString("0.##") ?? "—";
+    private decimal? NetCalories => Net(_meal?.TotalCalories, _meal?.DeductedCalories);
+    private decimal? NetProtein => Net(_meal?.Protein, _meal?.DeductedProtein);
+    private decimal? NetCarbs => Net(_meal?.Carbs, _meal?.DeductedCarbs);
+    private decimal? NetFat => Net(_meal?.Fat, _meal?.DeductedFat);
+    private decimal? NetSodium => Net(_meal?.Sodium, _meal?.DeductedSodium);
+    private decimal? NetFiber => Net(_meal?.Fiber, _meal?.DeductedFiber);
+
+    private (string Label, string Unit, decimal? Value)[] MealMetrics =>
+    [
+        ("熱量", "kcal", NetCalories), ("蛋白質", "g", NetProtein), ("碳水化合物", "g", NetCarbs),
+        ("脂肪", "g", NetFat), ("鈉", "mg", NetSodium), ("膳食纖維", "g", NetFiber)
+    ];
+
+    private async Task OpenMealAnalysisDialog()
+    {
+        _showMealAnalysisDialog = true;
+        _isMealAnalysisLoading = true;
+        try
+        {
+            await LoadMealAsync();
+        }
+        finally
+        {
+            _isMealAnalysisLoading = false;
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var item = $"{LogId}/{Date}";
+        if (_loadedMeal == item) return;
+        _loadedMeal = item;
+        _isLoading = true;
+        _meal = null;
+        _savedLeftover = null;
+        _foodConflicts = [];
+        _analysisJob = null;
+        _isEditing = false;
+        _showMealAnalysisDialog = false;
+        CancelLeftoverMode();
+        await LoadMealAsync();
+        _isLoading = false;
+    }
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_isProcessing && !_isEditing && _meal is { CanEstimateNutrition: true, LogId: int id } && _attemptedEstimate != id && !_estimatingNutrition)
+            return EstimateCurrentMealAsync();
+        return Task.CompletedTask;
+    }
+
+    private async Task EstimateCurrentMealAsync()
+    {
+        if (_estimatingNutrition || _meal is not { CanEstimateNutrition: true, LogId: int id }) return;
+        _estimatingNutrition = true;
+        _attemptedEstimate = id;
+        var item = _loadedMeal;
+        StateHasChanged();
+        try
+        {
+            if (await HsnService.EstimateSavedMealAsync(id) && item == _loadedMeal && !_isEditing)
+                await LoadMealAsync();
+        }
+        finally
+        {
+            _estimatingNutrition = false;
+            if (!_jobTracking.IsCancellationRequested) await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task LoadMealAsync()
+    {
+        if (string.IsNullOrEmpty(LogId)) return;
+        var employeeId = AuthInfo?.RequestUserEmployeeId ?? AuthInfo?.RequestUserId ?? "";
+        if (string.IsNullOrEmpty(employeeId)) return;
+
+        if (DateTime.TryParse(Date, out var date) && int.TryParse(LogId, out var logId) && logId > 0)
+        {
+            var mealsTask = HsnService.GetDietLogsAsync(employeeId, date, logId);
+            var jobsTask = HsnService.GetAiJobsAsync(limit: 1, jobType: "meal_analysis", entityId: logId.ToString());
+            var conflictsTask = HsnService.GetFoodConflictsAsync(new(DateOnly.FromDateTime(date), logId));
+            await Task.WhenAll(mealsTask, jobsTask, conflictsTask);
+            _meal = mealsTask.Result?.FirstOrDefault(m => m.LogId == logId);
+            _savedLeftover = LeftoverBreakdown.Read(_meal?.LeftoverBreakdownJson);
+            ShowAnalysisJob(jobsTask.Result.FirstOrDefault());
+            _foodConflicts = conflictsTask.Result ?? [];
+        }
+    }
+
+    private async Task QueueMealAnalysisAsync()
+    {
+        if (_queueingMealAnalysis || string.IsNullOrWhiteSpace(LogId)) return;
+        _queueingMealAnalysis = true;
+        try
+        {
+            var recordDate = _meal?.RecordDate ?? (DateTime.TryParse(Date, out var parsed) ? parsed : DateTime.Today);
+            var job = await HsnService.QueueMealAnalysisAsync(LogId, recordDate);
+            if (job is null)
+                Snackbar.Add("無法建立單餐分析工作。", Severity.Warning);
+            else
+            {
+                ShowAnalysisJob(job);
+                Snackbar.Add("已排入單餐分析工作。", Severity.Success);
+            }
+        }
+        finally { _queueingMealAnalysis = false; }
+    }
+
+    private void EnterEditMode()
+    {
+        if (_meal == null) return;
+        _editName = TaiwanFoodDisplay.Text(_meal.MealName);
+        _editMealType = _meal.MealType ?? "午餐";
+        _editIngredients = TaiwanFoodDisplay.Text(_meal.Ingredients);
+        _editNutrition = !string.IsNullOrEmpty(_meal.PhotoBase64) && _meal.IsLeftover != true && !_meal.LeftoverWeight.HasValue
+            ? new MealNutritionCorrectionDto
+            {
+                Calories = _meal.TotalCalories, Protein = _meal.Protein, Carbs = _meal.Carbs,
+                Fat = _meal.Fat, Sodium = _meal.Sodium, Fiber = _meal.Fiber
+            }
+            : null;
+        _isEditing = true;
+    }
+
+    private void CancelEdit()
+    {
+        _isEditing = false;
+        _confirmingLeftoverDelete = false;
+    }
+
+    private async Task DeleteLeftover()
+    {
+        _isProcessing = true;
+        StateHasChanged();
+        try
+        {
+            var ok = await HsnService.DeleteLeftoverAsync(LogId);
+            if (ok)
+            {
+                Snackbar.Add("剩食照片已刪除，營養素已還原。", Severity.Success);
+                _confirmingLeftoverDelete = false;
+                _isLoading = true;
+                _meal = null;
+                await LoadMealAsync();
+                _isLoading = false;
+            }
+            else
+            {
+                Snackbar.Add("刪除剩食照片失敗，請稍後再試。", Severity.Error);
+            }
+        }
+        finally
+        {
+            _isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task SaveChanges()
+    {
+        if (_meal == null || _isProcessing || _estimatingNutrition) return;
+        var item = _loadedMeal;
+        _isProcessing = true;
+        StateHasChanged();
+        try
+        {
+            var ok = await HsnService.UpdateDietLogAsync(LogId, _editMealType,
+                TaiwanFoodDisplay.Restore(_meal.MealName, _editName),
+                TaiwanFoodDisplay.Restore(_meal.Ingredients, _editIngredients), nutrition: _editNutrition);
+            if (item != _loadedMeal || _jobTracking.IsCancellationRequested) return;
+            if (ok)
+            {
+                _isEditing = false;
+                _attemptedEstimate = null;
+                _isLoading = true;
+                _meal = null;
+                try
+                {
+                    await LoadMealAsync();
+                    // An ingredient change invalidates old estimates in SQL. Complete the
+                    // same guarded fill as on initial load before signalling save success.
+                    if (item != _loadedMeal || _jobTracking.IsCancellationRequested) return;
+                    if (_meal?.CanEstimateNutrition == true) await EstimateCurrentMealAsync();
+                    if (item != _loadedMeal || _jobTracking.IsCancellationRequested) return;
+                    if (_meal == null || _meal.CanEstimateNutrition)
+                        Snackbar.Add("修改已儲存，部分營養尚未補算。", Severity.Info);
+                    else
+                        Snackbar.Add("修改成功！", Severity.Success);
+                }
+                finally
+                {
+                    if (item == _loadedMeal) _isLoading = false;
+                }
+            }
+            else
+            {
+                Snackbar.Add("修改失敗，請稍後再試。", Severity.Error);
+            }
+        }
+        finally
+        {
+            _isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task DeleteMeal()
+    {
+        _isProcessing = true;
+        StateHasChanged();
+        try
+        {
+            var ok = await HsnService.DeleteDietLogAsync(LogId);
+            if (ok)
+            {
+                Snackbar.Add("已成功刪除此筆紀錄。", Severity.Success);
+                GoBack();
+            }
+            else
+            {
+                Snackbar.Add("刪除失敗，請稍後再試。", Severity.Error);
+            }
+        }
+        finally
+        {
+            _isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private void GoBack()
+    {
+        var backDate = _meal?.RecordDate?.ToString("yyyy-MM-dd") ?? Date;
+        if (string.IsNullOrEmpty(backDate)) backDate = DateTime.Today.ToString("yyyy-MM-dd");
+        Nav.NavigateTo($"/diet-log/{backDate}");
+    }
+
+    private void EnterLeftoverMode()
+    {
+        RestoreSavedLeftover();
+        _isLeftoverMode = true;
+    }
+
+    private void CancelLeftoverMode()
+    {
+        _isLeftoverMode = false;
+        ResetManualLeftover();
+    }
+
+    private void ResetManualLeftover()
+    {
+        ClearLeftoverPhoto();
+        _leftoverOverrides = new();
+    }
+
+    private void ClearLeftoverPhoto()
+    {
+        _leftoverPhoto = null;
+        _leftoverPreview = null;
+        _leftoverDraft = null;
+        _openedLeftoverVersion = null;
+    }
+
+    private void RestoreSavedLeftover()
+    {
+        ResetManualLeftover();
+        _leftoverDraft = _savedLeftover;
+        _openedLeftoverVersion = _meal?.LeftoverBreakdownVersion;
+        if (_savedLeftover is { } saved)
+            _leftoverOverrides = saved.Overrides ?? new();
+        else if (MealNutrient.HasLeftover(_meal) && _meal is { } meal)
+            _leftoverOverrides = new(meal.LeftoverWeight, meal.DeductedCalories, meal.DeductedProtein, meal.DeductedCarbs,
+                meal.DeductedFat, meal.DeductedSodium, meal.DeductedFiber);
+    }
+
+    private void DiscardNewLeftoverPhoto()
+    {
+        if (MealNutrient.HasLeftover(_meal)) RestoreSavedLeftover();
+        else ClearLeftoverPhoto();
+    }
+
+    private void OnLeftoverWeightChanged(decimal? weight)
+    {
+        if (weight == LeftoverValues.Weight) return;
+        if (_leftoverDraft is { } draft)
+        {
+            if (weight is null)
+                _leftoverDraft = draft with { WeightScale = 1m };
+            else
+            {
+                if (!draft.TryMatchMeasuredWeight(weight.Value, out var revised))
+                {
+                    Snackbar.Add("剩食總重和各食材的原重不符，請先調整各項比例。", Severity.Warning);
+                    return;
+                }
+                _leftoverDraft = revised;
+            }
+        }
+        _leftoverOverrides = _leftoverOverrides with { Weight = weight };
+    }
+
+    private LeftoverAmounts OriginalLeftoverAmounts => _meal is { } meal
+        ? new(meal.FoodWeight, meal.TotalCalories, meal.Protein, meal.Carbs, meal.Fat, meal.Sodium, meal.Fiber)
+        : new();
+
+    private LeftoverBreakdown? DraftToSave => _leftoverDraft is { } draft ? draft with { Overrides = _leftoverOverrides } : null;
+
+    private LeftoverAmounts LeftoverValues => DraftToSave?.Totals(OriginalLeftoverAmounts)
+        ?? _leftoverOverrides.FillMissing(_leftoverPreview?.Amounts ?? new());
+
+    private static string FormatComponentInput(decimal? value, string format) =>
+        value?.ToString(format, CultureInfo.InvariantCulture) ?? string.Empty;
+
+    private void SetComponentInput(int index, string? input, decimal? maximum, bool isWeight)
+    {
+        decimal? value = null;
+        if (!string.IsNullOrWhiteSpace(input))
+        {
+            if (!decimal.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)
+                || parsed < 0m || (maximum.HasValue && parsed > maximum &&
+                    (!isWeight || parsed != Math.Round(maximum.Value, 1))))
+            {
+                Snackbar.Add("剩食不可大於該食材的原份量。", Severity.Warning);
+                return;
+            }
+            value = maximum.HasValue ? Math.Min(parsed, maximum.Value) : parsed;
+        }
+        if (isWeight) OnLeftoverComponentWeightChanged(index, value);
+        else OnLeftoverComponentChanged(index, value);
+    }
+
+    private void OnLeftoverComponentChanged(int index, decimal? percent, bool fromWeight = false)
+    {
+        if (_leftoverDraft is not { } draft || index >= draft.Components.Count || percent is < 0m or > 100m) return;
+        var current = draft.Components[index].RemainingPercent;
+        if (percent == current || (!fromWeight && current is decimal stored && percent == Math.Round(stored, 2))) return;
+        var parts = draft.Components.ToArray();
+        parts[index] = parts[index] with { RemainingPercent = percent };
+        _leftoverDraft = draft with { Components = parts };
+        _leftoverOverrides = _leftoverOverrides with { Weight = null };
+    }
+
+    private void OnLeftoverComponentWeightChanged(int index, decimal? grams)
+    {
+        if (_leftoverDraft is not { } draft || index >= draft.Components.Count
+            || draft.Components[index].OriginalAmounts.Weight is not decimal before || before <= 0m) return;
+        // Merely leaving the formatted grams field must not change the more precise stored ratio.
+        if (draft.ComponentWeight(draft.Components[index]) is decimal current && grams == Math.Round(current, 1)) return;
+        OnLeftoverComponentChanged(index, 100m * grams / (before * draft.WeightScale), fromWeight: true);
+    }
+
+    private bool CanUploadLeftover => !_isAnalyzingLeftover && !_isProcessing;
+
+    /// <summary>欄位驗證：剩食重量可等於原始重量，但不得超過。</summary>
+    private string? ValidateLeftover(decimal? lo)
+    {
+        if (_meal?.FoodWeight is decimal orig && lo is decimal v && v > orig)
+            return $"剩食重量不得超過原始食物重量（{orig:N0} g）";
+        return null;
+    }
+
+    private bool CanEstimateManualLeftover =>
+        _meal?.FoodWeight is decimal original && original > 0
+        && LeftoverValues.Weight is decimal remaining && remaining >= 0 && remaining <= original;
+
+    private bool ManualLeftoverValuesWithinOriginal
+    {
+        get
+        {
+            var values = LeftoverValues;
+            return values == values.CapAt(OriginalLeftoverAmounts)
+                && new[] { values.Weight, values.Calories, values.Protein, values.Carbs, values.Fat, values.Sodium, values.Fiber }
+                    .All(value => value is null or >= 0m);
+        }
+    }
+
+    private bool CanSaveManualLeftover =>
+        _meal is not null && !_isAnalyzingLeftover && !_isProcessing
+        && (_leftoverPhoto is null || _leftoverPreview?.Ticket is not null)
+        && ManualLeftoverValuesWithinOriginal
+        && (LeftoverValues != new LeftoverAmounts() || _leftoverDraft?.Components.Any(part => part.RemainingPercent.HasValue) == true);
+
+    private void EstimateManualLeftoverNutrition()
+    {
+        if (_leftoverDraft is not null)
+            _leftoverOverrides = new(Weight: _leftoverOverrides.Weight);
+        else if (CanEstimateManualLeftover && _leftoverPhoto is null)
+            _leftoverOverrides = OriginalLeftoverAmounts.Scale(LeftoverValues.Weight!.Value / _meal!.FoodWeight!.Value);
+        else
+        {
+            Snackbar.Add("請填寫有效的重量。照片紀錄也需要各食材剩餘比例，才能換算營養。", Severity.Warning);
+            return;
+        }
+        Snackbar.Add("已帶入估算值。", Severity.Info);
+    }
+
+    private async Task SaveManualLeftoverAsync()
+    {
+        if (!CanSaveManualLeftover || _meal is null) return;
+
+        _isAnalyzingLeftover = true;
+        try
+        {
+            if (_meal.IsLeftover == true)
+            {
+                var parameters = new DialogParameters
+                {
+                    { "Message", "儲存會取代目前的剩食重量與已知營養值。確定繼續嗎？" },
+                    { "ConfirmText", "取代剩食資料" },
+                    { "CancelText", "返回編輯" }
+                };
+                var dialog = await DialogService.ShowAsync<ConfirmDialog>("確認更新", parameters);
+                if (await dialog.Result is not { Canceled: false, Data: true }) return;
+            }
+
+            var values = LeftoverValues;
+            var breakdown = DraftToSave;
+            var saved = _leftoverPhoto is { } photo
+                ? await HsnService.ApplyLeftoverAsync(photo, _leftoverPhotoFileName, LogId, _leftoverPreview!.Ticket!,
+                    values.Calories, values.Protein, values.Carbs, values.Fat, values.Sodium, values.Fiber, values.Weight, breakdown)
+                : await HsnService.ApplyManualLeftoverAsync(LogId, values.Weight, values.Calories,
+                    values.Protein, values.Carbs, values.Fat, values.Sodium, values.Fiber, breakdown, _openedLeftoverVersion);
+            if (!saved)
+            {
+                Snackbar.Add(_leftoverPhoto is null
+                    ? "剩食紀錄未儲存。請重新開啟餐點後再修改。"
+                    : "剩食紀錄未儲存，請重新上傳照片比對後再試。", Severity.Error);
+                return;
+            }
+
+            _isLeftoverMode = false;
+            ResetManualLeftover();
+            await LoadMealAsync();
+            Snackbar.Add("已儲存剩食紀錄。", Severity.Success);
+        }
+        finally
+        {
+            _isAnalyzingLeftover = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleLeftoverUpload(InputFileChangeEventArgs e)
+    {
+        if (_meal is null || !_isLeftoverMode || !CanUploadLeftover) return;
+
+        _isAnalyzingLeftover = true;
+        if (MealNutrient.HasLeftover(_meal)) ResetManualLeftover();
+        else ClearLeftoverPhoto();
+        StateHasChanged();
+        try
+        {
+            var file = e.File;
+            var photo = await BrowserMealPhoto.ReadAsync(file, cancellationToken: _jobTracking.Token);
+            if (!_isLeftoverMode) return;
+            _leftoverPhoto = photo.Bytes;
+            _leftoverPhotoFileName = file.Name;
+            _leftoverPhotoType = photo.ContentType;
+            await PreviewLeftoverAsync();
+        }
+        catch (OperationCanceledException) when (_jobTracking.IsCancellationRequested)
+        {
+        }
+        catch (IOException)
+        {
+            Snackbar.Add("無法讀取這張照片。請重新選擇 12 MB 以內的圖片。", Severity.Error);
+        }
+        finally
+        {
+            _isAnalyzingLeftover = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task PreviewStoredLeftoverAsync()
+    {
+        if (!CanUploadLeftover || _meal?.LeftoverPhotoBase64 is not { Length: > 0 } encoded) return;
+        byte[] photo;
+        try { photo = Convert.FromBase64String(encoded); }
+        catch (FormatException)
+        {
+            Snackbar.Add("無法讀取已存照片，請重新選擇餐後照。", Severity.Warning);
+            return;
+        }
+        if (ImageMultipartPolicy.DetectContentType(photo) is not { } type) return;
+
+        ResetManualLeftover();
+        _leftoverPhoto = photo;
+        _leftoverPhotoFileName = "leftover.jpg";
+        _leftoverPhotoType = type;
+        await RetryLeftoverPreviewAsync();
+    }
+
+    private async Task PreviewLeftoverAsync()
+    {
+        if (_leftoverPhoto is not { } after || _meal is not { LogId: int logId, RecordDate: DateTime recordDate }) return;
+        var result = await HsnService.PreviewLeftoverAsync(after, _leftoverPhotoFileName, logId,
+            DateOnly.FromDateTime(recordDate), _jobTracking.Token) ?? new("unavailable");
+        if (!ReferenceEquals(after, _leftoverPhoto)) return;
+        _leftoverPreview = result;
+        _leftoverDraft = result is { Ticket: not null, Components.Count: > 0 }
+            ? new LeftoverBreakdown(result.Components, Note: result.Note) : null;
+        if (_leftoverDraft is not null && _leftoverOverrides.Weight.HasValue)
+            OnLeftoverWeightChanged(_leftoverOverrides.Weight);
+    }
+
+    private async Task RetryLeftoverPreviewAsync()
+    {
+        if (_isAnalyzingLeftover) return;
+        _isAnalyzingLeftover = true;
+        try { await PreviewLeftoverAsync(); }
+        catch (OperationCanceledException) when (_jobTracking.IsCancellationRequested) { }
+        finally { _isAnalyzingLeftover = false; }
+    }
+
+}

@@ -1,0 +1,454 @@
+@page "/nutrition-products"
+@implements IDisposable
+@inject IHsnService HsnService
+@inject ISnackbar Snackbar
+@inject NavigationManager Nav
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="pb-16 mt-4">
+    <div class="d-flex align-center justify-space-between flex-wrap gap-2 mb-4">
+        <div>
+            <MudText Typo="Typo.h4">固定配方與營養標示</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">建立常用配方，填寫營養值或上傳營養標示。</MudText>
+        </div>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="NewProduct">新增配方</MudButton>
+    </div>
+
+    <MudGrid>
+        <MudItem xs="12" md="5">
+            <MudPaper Class="pa-4 rounded-lg" Elevation="1">
+                <MudText Typo="Typo.h6" Class="mb-3">@(_edit.ProductId.HasValue ? "編輯配方" : "配方資料")</MudText>
+                <MudTextField @bind-Value="_edit.Name" Label="名稱" Variant="Variant.Outlined" Class="mb-2" />
+                <MudTextField @bind-Value="_edit.Brand" Label="品牌（選填）" Variant="Variant.Outlined" Class="mb-2" />
+                <div class="d-flex gap-2">
+                    <MudSelect T="string" @bind-Value="_edit.UnitMode" Label="單位" Variant="Variant.Outlined" Style="width:120px;">
+                        <MudSelectItem Value='@("g")'>g</MudSelectItem>
+                        <MudSelectItem Value='@("ml")'>ml</MudSelectItem>
+                    </MudSelect>
+                    <MudNumericField T="decimal" @bind-Value="_edit.BaseQuantity" Label="基準數量" Min="@(0.01m)"
+                                     Variant="Variant.Outlined" Style="flex:1;" />
+                </div>
+                <MudText Typo="Typo.subtitle2" Class="mt-4 mb-2">每份營養值（依基準數量，可留空）</MudText>
+                <MudGrid Spacing="2">
+                    <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_edit.Calories" Label="熱量 kcal" Min="0" Variant="Variant.Outlined" /></MudItem>
+                    <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_edit.Protein" Label="蛋白質 g" Min="0" Variant="Variant.Outlined" /></MudItem>
+                    <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_edit.Carbs" Label="碳水 g" Min="0" Variant="Variant.Outlined" /></MudItem>
+                    <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_edit.Fat" Label="脂肪 g" Min="0" Variant="Variant.Outlined" /></MudItem>
+                    <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_edit.Sodium" Label="鈉 mg" Min="0" Variant="Variant.Outlined" /></MudItem>
+                    <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_edit.Fiber" Label="纖維 g" Min="0" Variant="Variant.Outlined" /></MudItem>
+                </MudGrid>
+                <MudTextField @bind-Value="_edit.Notes" Label="備註" Lines="2" Variant="Variant.Outlined" Class="mt-2" />
+                <InputFile aria-label="選擇營養標示照片" style="display:block;width:100%;max-width:100%;min-width:0;text-overflow:ellipsis" OnChange="SelectImageAsync" accept="image/jpeg,image/png,image/webp" class="mt-3" />
+                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                    @(_selectedImageBytes is null ? (_edit.ProductId.HasValue && _currentHasImage ? "已儲存圖片" : "尚未選擇圖片") : $"已選擇：{_selectedImageName}")
+                </MudText>
+                <div class="d-flex gap-2 flex-wrap mt-4">
+                    <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@_busy" OnClick="SaveAsync">儲存</MudButton>
+                    <MudButton Color="Color.Info" Variant="Variant.Outlined"
+                               Disabled="@(_busy || !_edit.ProductId.HasValue || _selectedImageBytes is null)"
+                               OnClick="QueueLabelAsync">
+                        辨識營養標示
+                    </MudButton>
+                    @if (_edit.ProductId.HasValue)
+                    {
+                        <MudButton Color="Color.Error" Variant="Variant.Text" Disabled="@_busy" OnClick="DeactivateAsync">停用</MudButton>
+                    }
+                </div>
+                @if (_labelJob is not null)
+                {
+                    <MudAlert Severity="Severity.Info" Class="mt-3">
+                        營養標示工作：@JobStatus(_labelJob.Status)。
+                        @if (_labelJob.Status == "failed")
+                        {
+                            <span>@AiJobPresentationPolicy.SafeError(_labelJob.ErrorCode)</span>
+                        }
+                        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick='@(() => Nav.NavigateTo("/jobs"))'>查看工作</MudButton>
+                        @if (_labelJob.Status == "succeeded")
+                        {
+                            <MudButton Variant="Variant.Text" Size="Size.Small" Disabled="@_busy" OnClick="LoadLabelDraftAsync">檢視辨識草稿</MudButton>
+                        }
+                    </MudAlert>
+                }
+                @if (_labelDraft is not null)
+                {
+                    @if (_labelDraft.Status == "pending")
+                    {
+                        <MudPaper Class="pa-4 mt-3" Outlined="true">
+                            <MudText Typo="Typo.h6">辨識草稿，請逐欄確認</MudText>
+                            @if (_labelDraft.Warnings.Count > 0 || _labelDraft.MissingFields.Count > 0 || LabelUnitMismatch ||
+                                NutritionLabelDraftPresentationPolicy.ExpectedUnitMode(_labelDraft.RawUnit) is null)
+                            {
+                                <AiHealthNotice />
+                            }
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                原始標示：@(_labelDraft.RawBaseQuantity ?? "未讀取") @(_labelDraft.RawUnit ?? "未讀取")；草稿於 @_labelDraft.ExpiresAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm") 到期。
+                            </MudText>
+                            @if (_labelDraft.Warnings.Count > 0)
+                            {
+                                @foreach (var warning in _labelDraft.Warnings)
+                                {
+                                    <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-2">@warning</MudAlert>
+                                }
+                            }
+                            @if (_labelDraft.MissingFields.Count > 0)
+                            {
+                                <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2">
+                                    未辨識欄位：@string.Join("、", _labelDraft.MissingFields)。留白表示沒有資料，不會當成 0。
+                                </MudAlert>
+                            }
+                            <MudText Typo="Typo.subtitle2" Class="mt-3">原始辨識內容</MudText>
+                            <pre class="text-wrap" style="white-space:pre-wrap; overflow-wrap:anywhere">@_labelDraft.RawFieldsJson</pre>
+                            <MudTextField @bind-Value="_labelDraftEdit.Name" Label="食品名稱" Variant="Variant.Outlined" Class="mt-2" />
+                            <MudTextField @bind-Value="_labelDraftEdit.Brand" Label="品牌（選填）" Variant="Variant.Outlined" Class="mt-2" />
+                            <div class="d-flex gap-2 mt-2">
+                                <MudSelect T="string" @bind-Value="_labelDraftEdit.UnitMode" Label="基準單位" Variant="Variant.Outlined" Style="width:120px;">
+                                    <MudSelectItem Value='@("g")'>g</MudSelectItem>
+                                    <MudSelectItem Value='@("ml")'>ml</MudSelectItem>
+                                </MudSelect>
+                                <MudNumericField T="decimal" @bind-Value="_labelDraftEdit.BaseQuantity" Label="基準數量" Min="@(0.01m)" Variant="Variant.Outlined" Style="flex:1;" />
+                            </div>
+                            <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">每份營養值（依基準數量）</MudText>
+                            <MudGrid Spacing="2">
+                                <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_labelDraftEdit.Calories" Label="熱量 kcal" Min="0" Variant="Variant.Outlined" /></MudItem>
+                                <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_labelDraftEdit.Protein" Label="蛋白質 g" Min="0" Variant="Variant.Outlined" /></MudItem>
+                                <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_labelDraftEdit.Carbs" Label="碳水 g" Min="0" Variant="Variant.Outlined" /></MudItem>
+                                <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_labelDraftEdit.Fat" Label="脂肪 g" Min="0" Variant="Variant.Outlined" /></MudItem>
+                                <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_labelDraftEdit.Sodium" Label="鈉 mg" Min="0" Variant="Variant.Outlined" /></MudItem>
+                                <MudItem xs="6"><MudNumericField T="decimal?" @bind-Value="_labelDraftEdit.Fiber" Label="纖維 g" Min="0" Variant="Variant.Outlined" /></MudItem>
+                            </MudGrid>
+                            @if (NutritionLabelDraftPresentationPolicy.ExpectedUnitMode(_labelDraft.RawUnit) is null)
+                            {
+                                <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3">
+                                    無法從原始標示確定單位。請檢查圖片與原始欄位，選好 g/ml 後勾選人工核對。
+                                    <MudCheckBox T="bool" @bind-Value="_labelDraftEdit.ConfirmUnknownUnit" Label="我已核對原始標示的單位" />
+                                </MudAlert>
+                            }
+                            else if (LabelUnitMismatch)
+                            {
+                                <MudAlert Severity="Severity.Error" Dense="true" Class="mt-3">
+                                    原始單位與草稿單位不同。請依照標示修正 g/ml，確認時不會混用重量與容量。
+                                </MudAlert>
+                            }
+                            <MudButton Color="Color.Success" Variant="Variant.Filled" Class="mt-3"
+                                       Disabled="@(_busy || !ValidLabelDraftEdit() || LabelUnitMismatch)"
+                                       OnClick="ConfirmLabelDraftAsync">
+                                確認並儲存至固定配方
+                            </MudButton>
+                        </MudPaper>
+                    }
+                    else
+                    {
+                        <MudAlert Severity="Severity.Warning" Class="mt-3">
+                            這份辨識草稿已@(DraftStatus(_labelDraft.Status))，請重新辨識。
+                        </MudAlert>
+                    }
+                }
+            </MudPaper>
+
+            @if (_edit.ProductId.HasValue)
+            {
+                <MudPaper Class="pa-4 rounded-lg mt-4" Elevation="1">
+                    <MudText Typo="Typo.h6" Class="mb-3">記錄本次攝取</MudText>
+                    <div class="d-flex gap-2">
+                        <MudNumericField T="decimal" @bind-Value="_useQuantity" Label="數量" Min="@(0.01m)" Variant="Variant.Outlined" />
+                        <MudTextField Value="@_edit.UnitMode" Label="單位" ReadOnly="true" Variant="Variant.Outlined" Style="width:90px;" />
+                    </div>
+                    <MudSelect T="string" @bind-Value="_mealType" Label="餐別" Variant="Variant.Outlined" Class="mt-2">
+                        @foreach (var mealType in new[] { "早餐", "午餐", "晚餐", "點心", "宵夜" })
+                        {
+                            <MudSelectItem Value="@mealType">@mealType</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudButton Color="Color.Success" Variant="Variant.Filled" Class="mt-3"
+                               Disabled="@(_busy || _useQuantity <= 0)" OnClick="RecordUseAsync">
+                        加入飲食紀錄
+                    </MudButton>
+                </MudPaper>
+            }
+        </MudItem>
+
+        <MudItem xs="12" md="7">
+            @if (_loading)
+            {
+                <MudProgressLinear Indeterminate="true" />
+            }
+            else if (_products.Count == 0)
+            {
+                <MudAlert Severity="Severity.Info">尚無固定配方。</MudAlert>
+            }
+            else
+            {
+                <MudTable Items="@_products" Hover="true" Elevation="1" Breakpoint="Breakpoint.Sm">
+                    <HeaderContent>
+                        <MudTh>名稱</MudTh><MudTh>基準</MudTh><MudTh>熱量</MudTh><MudTh>圖片</MudTh><MudTh></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="名稱"><b>@context.Name</b><br /><small>@context.Brand</small></MudTd>
+                        <MudTd DataLabel="基準">@context.BaseQuantity.ToString("0.##") @context.UnitMode</MudTd>
+                        <MudTd DataLabel="熱量">@(context.Calories?.ToString("0.##") ?? "未知")</MudTd>
+                        <MudTd DataLabel="圖片">@(context.HasImage ? "已儲存" : "無")</MudTd>
+                        <MudTd><MudButton Size="Size.Small" Variant="Variant.Text" OnClick="@(() => Edit(context))">編輯</MudButton></MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+@code {
+    private List<NutritionProductDto> _products = [];
+    private List<AiJobDto> _jobs = [];
+    private NutritionProductSaveDto _edit = NewModel();
+    private byte[]? _selectedImageBytes;
+    private string _selectedImageName = "image.jpg";
+    private string _selectedImageContentType = "image/jpeg";
+    private bool _currentHasImage;
+    private bool _loading = true;
+    private bool _busy;
+    private decimal _useQuantity = 100;
+    private string _mealType = "點心";
+    private AiJobDto? _labelJob;
+    private NutritionLabelDraftDto? _labelDraft;
+    private NutritionLabelDraftConfirmRequestDto _labelDraftEdit = NewDraftEdit();
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        var productsTask = HsnService.GetNutritionProductsAsync();
+        var jobsTask = HsnService.GetAiJobsAsync(limit: 50, jobType: "nutrition_label_recognition");
+        await Task.WhenAll(productsTask, jobsTask);
+        _products = productsTask.Result;
+        _jobs = jobsTask.Result;
+        if (_edit.ProductId.HasValue)
+            _labelJob = _jobs.FirstOrDefault(job =>
+                job.JobType == "nutrition_label_recognition" && job.EntityId == _edit.ProductId.Value.ToString());
+        _loading = false;
+    }
+
+    private static NutritionProductSaveDto NewModel() => new() { UnitMode = "g", BaseQuantity = 100 };
+
+    private static NutritionLabelDraftConfirmRequestDto NewDraftEdit() => new() { UnitMode = "g", BaseQuantity = 100 };
+
+    private void NewProduct()
+    {
+        _edit = NewModel();
+        _selectedImageBytes = null;
+        _currentHasImage = false;
+        _labelJob = null;
+        _labelDraft = null;
+    }
+
+    private void Edit(NutritionProductDto product)
+    {
+        _edit = new NutritionProductSaveDto
+        {
+            ProductId = product.ProductId, Name = product.Name, Brand = product.Brand,
+            UnitMode = product.UnitMode, BaseQuantity = product.BaseQuantity,
+            Calories = product.Calories, Protein = product.Protein, Carbs = product.Carbs,
+            Fat = product.Fat, Sodium = product.Sodium, Fiber = product.Fiber, Notes = product.Notes
+        };
+        _currentHasImage = product.HasImage;
+        _selectedImageBytes = null;
+        _useQuantity = product.BaseQuantity;
+        _labelDraft = null;
+        _labelJob = _jobs.FirstOrDefault(job =>
+            job.JobType == "nutrition_label_recognition" && job.EntityId == product.ProductId?.ToString());
+    }
+
+    private async Task SelectImageAsync(InputFileChangeEventArgs args)
+    {
+        try
+        {
+            var file = args.File;
+            await using var stream = file.OpenReadStream(12 * 1024 * 1024);
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+            _selectedImageBytes = memory.ToArray();
+            _selectedImageName = file.Name;
+            _selectedImageContentType = file.ContentType;
+        }
+        catch (Exception)
+        {
+            _selectedImageBytes = null;
+            Snackbar.Add("圖片無法讀取，請確認格式與 12 MB 限制。", Severity.Warning);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy || !Valid()) return;
+        _busy = true;
+        try
+        {
+            var saved = await HsnService.SaveNutritionProductAsync(_edit);
+            if (saved is null) { Snackbar.Add("儲存失敗。", Severity.Warning); return; }
+            _edit.ProductId = saved.ProductId;
+            _currentHasImage = saved.HasImage;
+            _labelDraft = null;
+            if (_selectedImageBytes is not null && saved.ProductId.HasValue)
+            {
+                var imageSaved = await HsnService.SaveNutritionProductImageAsync(
+                    saved.ProductId.Value, _selectedImageBytes, _selectedImageName, _selectedImageContentType);
+                if (imageSaved) _currentHasImage = true;
+                else Snackbar.Add("配方已儲存，但圖片格式或大小無法接受。", Severity.Warning);
+            }
+            Snackbar.Add("已儲存配方。", Severity.Success);
+            await LoadAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task QueueLabelAsync()
+    {
+        if (_busy || !_edit.ProductId.HasValue || _selectedImageBytes is null) return;
+        _busy = true;
+        try
+        {
+            _labelJob = await HsnService.QueueNutritionLabelAsync(
+                _edit.ProductId.Value, _selectedImageBytes, _selectedImageName, _selectedImageContentType);
+            _labelDraft = null;
+            if (_labelJob is not null) _ = TrackLabelAsync(_labelJob.JobId);
+            Snackbar.Add(_labelJob is null ? "無法建立辨識工作。" : "已排入營養標示辨識。",
+                _labelJob is null ? Severity.Warning : Severity.Success);
+        }
+        finally { _busy = false; }
+    }
+
+    private readonly CancellationTokenSource _jobTracking = new();
+
+    private async Task TrackLabelAsync(Guid jobId)
+    {
+        var latest = await AiJobPolling.WaitAsync(HsnService, jobId, _jobTracking.Token);
+        if (latest is not null && _labelJob?.JobId == jobId)
+        {
+            _labelJob = latest;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose() { _jobTracking.Cancel(); _jobTracking.Dispose(); }
+
+    private async Task LoadLabelDraftAsync()
+    {
+        if (_busy || _labelJob is null || _labelJob.Status != "succeeded") return;
+        _busy = true;
+        try
+        {
+            _labelDraft = await HsnService.GetNutritionLabelDraftAsync(_labelJob.JobId);
+            if (_labelDraft is null)
+            {
+                Snackbar.Add("目前沒有可供檢視的辨識草稿。", Severity.Info);
+                return;
+            }
+            _labelDraftEdit = new NutritionLabelDraftConfirmRequestDto
+            {
+                JobId = _labelDraft.JobId, Attempt = _labelDraft.Attempt,
+                Name = _labelDraft.Name == "營養標示辨識" ? _edit.Name : _labelDraft.Name,
+                Brand = _labelDraft.Brand ?? _edit.Brand,
+                UnitMode = _labelDraft.UnitMode, BaseQuantity = string.IsNullOrWhiteSpace(_labelDraft.RawBaseQuantity) ? 0 : _labelDraft.BaseQuantity,
+                Calories = _labelDraft.Calories, Protein = _labelDraft.Protein,
+                Carbs = _labelDraft.Carbs, Fat = _labelDraft.Fat,
+                Sodium = _labelDraft.Sodium, Fiber = _labelDraft.Fiber
+            };
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task ConfirmLabelDraftAsync()
+    {
+        if (_busy || _labelDraft is null || _labelDraft.Status != "pending" ||
+            !ValidLabelDraftEdit() || LabelUnitMismatch) return;
+        _busy = true;
+        try
+        {
+            var confirmed = await HsnService.ConfirmNutritionLabelDraftAsync(_labelDraftEdit);
+            if (!confirmed)
+            {
+                Snackbar.Add("草稿已過期、資料已變更，或營養值與單位無效。請重新載入或重新辨識。", Severity.Warning);
+                _labelDraft = await HsnService.GetNutritionLabelDraftAsync(_labelDraft.JobId);
+                return;
+            }
+            _labelDraft.Status = "confirmed";
+            _edit = new NutritionProductSaveDto
+            {
+                ProductId = _labelDraft.ProductId, Name = _labelDraftEdit.Name,
+                Brand = _labelDraftEdit.Brand, UnitMode = _labelDraftEdit.UnitMode,
+                BaseQuantity = _labelDraftEdit.BaseQuantity, Calories = _labelDraftEdit.Calories,
+                Protein = _labelDraftEdit.Protein, Carbs = _labelDraftEdit.Carbs,
+                Fat = _labelDraftEdit.Fat, Sodium = _labelDraftEdit.Sodium,
+                Fiber = _labelDraftEdit.Fiber, Notes = _edit.Notes
+            };
+            Snackbar.Add("已確認辨識結果並更新固定配方。", Severity.Success);
+            await LoadAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task RecordUseAsync()
+    {
+        if (_busy || !_edit.ProductId.HasValue || _useQuantity <= 0) return;
+        _busy = true;
+        try
+        {
+            var result = await HsnService.RecordNutritionProductUseAsync(
+                _edit.ProductId.Value, _useQuantity, _edit.UnitMode, _mealType, DateTime.Now, _edit.Notes);
+            Snackbar.Add(result is null ? "無法加入飲食紀錄。" : $"已建立飲食紀錄 #{result.LogId}。",
+                result is null ? Severity.Warning : Severity.Success);
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task DeactivateAsync()
+    {
+        if (_busy || !_edit.ProductId.HasValue) return;
+        _busy = true;
+        try
+        {
+            var success = await HsnService.DeactivateNutritionProductAsync(_edit.ProductId.Value);
+            Snackbar.Add(success ? "已停用配方。" : "無法停用配方。", success ? Severity.Success : Severity.Warning);
+            if (success) NewProduct();
+            await LoadAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    private bool Valid()
+    {
+        var valid = !string.IsNullOrWhiteSpace(_edit.Name) && _edit.BaseQuantity > 0 &&
+            _edit.UnitMode is "g" or "ml" &&
+            new[] { _edit.Calories, _edit.Protein, _edit.Carbs, _edit.Fat, _edit.Sodium, _edit.Fiber }
+                .All(value => !value.HasValue || value.Value >= 0);
+        if (!valid) Snackbar.Add("請填寫名稱、正數基準數量，營養值不可為負數。", Severity.Warning);
+        return valid;
+    }
+
+    private bool ValidLabelDraftEdit() => !string.IsNullOrWhiteSpace(_labelDraftEdit.Name) &&
+        _labelDraftEdit.Name.Trim().Length <= 200 && _labelDraftEdit.BaseQuantity > 0 &&
+        _labelDraftEdit.UnitMode is "g" or "ml" &&
+        new[] { _labelDraftEdit.Calories, _labelDraftEdit.Protein, _labelDraftEdit.Carbs,
+            _labelDraftEdit.Fat, _labelDraftEdit.Sodium, _labelDraftEdit.Fiber }
+            .All(value => !value.HasValue || value.Value >= 0);
+
+    private bool LabelUnitMismatch => _labelDraft is not null &&
+        !NutritionLabelDraftPresentationPolicy.CanConfirmUnit(
+            _labelDraft.RawUnit, _labelDraftEdit.UnitMode, _labelDraftEdit.ConfirmUnknownUnit);
+
+    private static string DraftStatus(string status) => status switch
+    {
+        "confirmed" => "確認",
+        "expired" => "過期",
+        "superseded" => "失效",
+        _ => "關閉"
+    };
+
+    private static string JobStatus(string status) => status switch
+    {
+        "queued" => "排隊中",
+        "running" => "執行中",
+        "succeeded" => "已完成",
+        "failed" => "失敗",
+        "cancelled" => "已取消",
+        _ => "未知"
+    };
+}

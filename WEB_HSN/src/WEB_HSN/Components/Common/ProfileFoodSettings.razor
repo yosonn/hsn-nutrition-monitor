@@ -1,0 +1,211 @@
+@using HSN.FoodSafety
+@inject IHsnService HsnService
+@inject ISnackbar Snackbar
+
+<section class="hsn-surface hsn-panel hsn-profile-safety mb-6" id="food-safety" aria-labelledby="food-safety-title">
+    <h2 id="food-safety-title">用藥與飲食設定</h2>
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" />
+    }
+    else if (_profile is null)
+    {
+        <p role="status">目前無法讀取設定。</p>
+        <MudButton OnClick="LoadAsync" Color="Color.Primary" Variant="Variant.Outlined">重新載入設定</MudButton>
+    }
+    else
+    {
+        <p class="hsn-muted">可同時勾選多項，改好後一起儲存。</p>
+        <div class="hsn-profile-choice-grid">
+            @foreach (var group in Groups)
+            {
+                var selected = group.Kind == "condition" ? _diseases : _restrictions;
+                var choices = _profile.Choices.Where(choice => choice.Kind == group.Kind).ToArray();
+                <fieldset class="hsn-profile-choice-group" disabled="@_saving">
+                    <legend>@group.Title <span class="hsn-muted">已選 @choices.Count(choice => selected.Contains(choice.Id))</span></legend>
+                    <div class="hsn-profile-option-list">
+                        @foreach (var option in choices)
+                        {
+                            <label @key="option.Id">
+                                <input type="checkbox" checked="@selected.Contains(option.Id)" @onchange="e => Toggle(selected, option.Id, e)" />
+                                <span>@option.Name</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            }
+        </div>
+
+        <fieldset class="hsn-medications" disabled="@_saving">
+            <legend>目前用藥 <span class="hsn-muted">已選 @_medications.Count</span></legend>
+            <div class="hsn-medication-filters">
+                <label>用藥類別
+                    <select @bind="_category" @bind:after="ResetLimit">
+                        <option value="">所有類別</option>
+                        @foreach (var category in _profile.Medications.Select(m => m.Category).Distinct())
+                        {
+                            <option value="@category">@category</option>
+                        }
+                    </select>
+                </label>
+                <label>搜尋藥品
+                    <input type="search" placeholder="成分、品牌或中文藥名" maxlength="100"
+                           @bind="_query" @bind:event="oninput" @bind:after="ResetLimit" />
+                </label>
+            </div>
+
+            @if (_medications.Count > 0)
+            {
+                <div class="hsn-selected-meds" aria-label="已勾選用藥">
+                    @foreach (var med in _profile.Medications.Where(m => _medications.Contains(m.Id)))
+                    {
+                        <button type="button" aria-label="@($"移除 {med.DisplayName}")" @onclick="() => _medications.Remove(med.Id)">
+                            @med.DisplayName <span aria-hidden="true">×</span>
+                        </button>
+                    }
+                </div>
+            }
+
+            @if (string.IsNullOrWhiteSpace(_category) && string.IsNullOrWhiteSpace(_query))
+            {
+                <p class="hsn-muted">選擇類別或輸入藥袋上的成分，開始找藥品。</p>
+            }
+            else
+            {
+                var options = Matches.ToArray();
+                if (options.Length == 0)
+                {
+                    <p role="status">沒有符合的藥品。</p>
+                }
+                else
+                {
+                    <div class="hsn-profile-option-list hsn-medication-list" aria-label="搜尋結果">
+                        @foreach (var option in options.Take(_limit))
+                        {
+                            var aliases = OtherNames(option);
+                            <label @key="option.Id">
+                                <input type="checkbox" checked="@_medications.Contains(option.Id)" @onchange="e => Toggle(_medications, option.Id, e)" />
+                                <span>
+                                    <strong>@option.DisplayName</strong>
+                                    @if (aliases.Length > 0)
+                                    {
+                                        <small>其他名稱 @aliases</small>
+                                    }
+                                    <small>@option.Category@if (option.HasRules) { <text> · 有交互作用資料</text> }</small>
+                                </span>
+                            </label>
+                        }
+                    </div>
+                    if (options.Length > _limit)
+                    {
+                        <MudButton OnClick="@(() => _limit += 20)" Size="Size.Small">顯示更多（共 @options.Length 項）</MudButton>
+                    }
+                }
+            }
+
+            @if (!string.IsNullOrWhiteSpace(_profile.PreviousMedicationNote))
+            {
+                <details class="hsn-previous-meds">
+                    <summary>先前用藥備註</summary>
+                    <p>@_profile.PreviousMedicationNote</p>
+                </details>
+            }
+        </fieldset>
+        <p class="hsn-muted">新設定會用於飲食衝突警示與之後的分析。舊報告可在飲食日誌查看或重新分析。</p>
+        <div class="hsn-actions hsn-profile-save">
+            @if (_outdated)
+            {
+                <p role="status">設定已在另一個頁面更新。重新載入後可繼續勾選。</p>
+                <MudButton OnClick="LoadAsync" Color="Color.Primary" Variant="Variant.Outlined">重新載入設定</MudButton>
+            }
+            <MudButton OnClick="SaveAsync" Color="Color.Primary" Variant="Variant.Filled" Disabled="@(_saving || _outdated || !Dirty)">
+                @(_saving ? "儲存中…" : "儲存用藥與飲食設定")
+            </MudButton>
+        </div>
+    }
+</section>
+
+@code {
+    private static readonly (string Kind, string Title)[] Groups =
+        [("condition", "慢性病管理"), ("allergy", "過敏原"), ("restriction", "飲食禁忌")];
+    private FoodSafetyProfile? _profile;
+    private HashSet<int> _diseases = [];
+    private HashSet<int> _restrictions = [];
+    private HashSet<int> _medications = [];
+    private string _category = "";
+    private string _query = "";
+    private int _limit = 20;
+    private bool _loading = true;
+    private bool _saving;
+    private bool _outdated;
+
+    private bool Dirty => _profile is { Selection: var selection } &&
+        (!_diseases.SetEquals(selection.DiseaseIds) || !_restrictions.SetEquals(selection.RestrictionIds) ||
+         !_medications.SetEquals(selection.MedicationIds));
+
+    private IEnumerable<MedicationChoice> Matches
+    {
+        get
+        {
+            var query = FoodSafetyMatcher.Normalize(_query);
+            return _profile?.Medications.Where(med =>
+                (string.IsNullOrEmpty(_category) || med.Category == _category) &&
+                (query.Length == 0 || FoodSafetyMatcher.Normalize($"{med.Ingredient} {med.DisplayName} {med.Keywords}").Contains(query)))
+                ?? [];
+        }
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            _profile = await HsnService.GetFoodSafetyProfileAsync();
+            if (_profile is not null) Assign(_profile);
+        }
+        finally { _loading = false; }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_profile is null || _saving || _outdated || !Dirty) return;
+        _saving = true;
+        try
+        {
+            var selection = new FoodSafetySelection(_diseases.ToArray(), _restrictions.ToArray(), _medications.ToArray());
+            var (status, profile) = await HsnService.SaveFoodSafetyProfileAsync(new(_profile.Revision, selection));
+            if (profile is not null)
+            {
+                Assign(profile);
+                Snackbar.Add("已儲存用藥與飲食設定。", Severity.Success);
+            }
+            else if (status == 409) _outdated = true;
+            else Snackbar.Add("設定未能儲存。勾選內容仍在此頁。", Severity.Error);
+        }
+        finally { _saving = false; }
+    }
+
+    private void Assign(FoodSafetyProfile profile)
+    {
+        _profile = profile;
+        _diseases = profile.Selection.DiseaseIds.ToHashSet();
+        _restrictions = profile.Selection.RestrictionIds.ToHashSet();
+        _medications = profile.Selection.MedicationIds.ToHashSet();
+        _outdated = false;
+    }
+
+    private void ResetLimit() => _limit = 20;
+
+    private static string OtherNames(MedicationChoice medication) =>
+        string.Join("、", medication.Keywords.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(name => !medication.DisplayName.StartsWith(name + "（", StringComparison.Ordinal)
+                && !medication.Ingredient.Equals(name, StringComparison.OrdinalIgnoreCase)));
+
+    private static void Toggle(HashSet<int> values, int id, ChangeEventArgs change)
+    {
+        if (change.Value is true) values.Add(id);
+        else values.Remove(id);
+    }
+}

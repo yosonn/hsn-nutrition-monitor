@@ -1,0 +1,133 @@
+[
+  {
+    "title": "DailyMed｜Fexofenadine 與果汁",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5a207e4-472b-4bf9-8cd3-a018ef3a82bb",
+    "sha256": "624510f6bdb4d68eebce19653974d9a8b1782b7459dfc9ed19c02defed925850",
+    "document_name": "DailyMed｜Fexofenadine 與果汁",
+    "content": "非索非那定（Fexofenadine）口服錠。葡萄柚汁、柳橙汁或蘋果汁可能使身體吸收到的藥量減少。仿單建議用水配服；水果與果汁應分開辨識。 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5a207e4-472b-4bf9-8cd3-a018ef3a82bb"
+  },
+  {
+    "title": "DailyMed｜Levothyroxine 與核桃、大豆粉",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0cede55d-8b05-433b-bf10-67d5fe4a4399",
+    "sha256": "9ae260e385da8bc347d5e59840be7ecbc05c5de0eb9ed4aab946583d6041df67",
+    "document_name": "DailyMed｜Levothyroxine 與核桃、大豆粉",
+    "content": "左旋甲狀腺素（Levothyroxine，Synthroid）仿單列出核桃、大豆粉等食物可能結合藥物，減少腸胃道吸收。影像若只顯示一般豆製品，無法據此確定含大豆粉。 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0cede55d-8b05-433b-bf10-67d5fe4a4399"
+  },
+  {
+    "title": "FDA｜Ciprofloxacin 與奶類及加鈣果汁",
+    "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/019537s095%2C020780s050lbl.pdf",
+    "sha256": "c1d2a6f7003c57f3c3f462b805ee3a18806769c0fa4927a2ec51c12f80e7dfc3",
+    "document_name": "FDA｜Ciprofloxacin 與奶類及加鈣果汁",
+    "content": "口服環丙沙星（Ciprofloxacin）若只用牛奶、優格或添加鈣的果汁配藥，可能降低藥物吸收。仿單允許隨含有這些食物的正餐服用。判讀時要區分單獨配藥與隨餐。 來源 https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/019537s095%2C020780s050lbl.pdf"
+  },
+  {
+    "title": "美國 FDA｜葡萄柚與特定藥品",
+    "url": "https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix",
+    "sha256": "0d806aca072a15a58563105c4e1b35abd8c69297ac255be44d6c85c10d3c29a5",
+    "document_name": "美國 FDA｜葡萄柚與特定藥品",
+    "content": "葡萄柚及葡萄柚汁會與部分藥品交互作用，例如 nifedipine、simvastatin。部分藥物的血中濃度會升高，副作用風險隨之增加。應依個別藥品仿單核對。來源 https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix"
+  },
+  {
+    "title": "美國 NIDDK｜慢性腎臟病飲食",
+    "url": "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/healthy-eating-adults-chronic-kidney-disease",
+    "sha256": "03f4f8219250439d05bb0b2e876292b25ccaa2467954e1a4baae9a227fc296a9",
+    "document_name": "美國 NIDDK｜慢性腎臟病飲食",
+    "content": "慢性腎臟病患者的蛋白質、鈉、鉀、磷攝取量應依腎功能、抽血結果及照護計畫調整。來源 https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/healthy-eating-adults-chronic-kidney-disease"
+  },
+  {
+    "title": "DailyMed｜Acetaminophen 與酒精",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1622f694-4d63-4c56-8737-fae31f0ecfb7",
+    "ingredient": "Acetaminophen",
+    "food_keys": [
+      "alcohol"
+    ],
+    "section": "Warnings / Liver warning",
+    "document_name": "DailyMed｜Acetaminophen 與酒精",
+    "content": "TYLENOL REGULAR STRENGTH（Acetaminophen）仿單列出，成人用藥期間若每天喝三杯以上酒精飲品，可能發生嚴重肝損傷。一張照片無法判斷每日飲酒量。 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1622f694-4d63-4c56-8737-fae31f0ecfb7",
+    "sha256": "1f15ba73e8a8c8ad950db61c7e7f53d17afd520009ff8acceab40c05945a01ea"
+  },
+  {
+    "title": "DailyMed｜Atorvastatin 與大量葡萄柚汁",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65",
+    "ingredient": "Atorvastatin",
+    "food_keys": [
+      "grapefruit"
+    ],
+    "section": "7.1 Grapefruit Juice",
+    "document_name": "DailyMed｜Atorvastatin 與大量葡萄柚汁",
+    "content": "LIPITOR（Atorvastatin）仿單提醒，大量飲用葡萄柚汁可能使血中藥物濃度升高，增加肌肉病變或橫紋肌溶解的風險。仿單以每日超過 1.2 公升描述大量攝取。 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65",
+    "sha256": "526d8f8328bc06c867ac807bbcd39976e4f2d9b21651ff90ff5f9c9ed46fdbf4"
+  },
+  {
+    "title": "DailyMed｜Levothyroxine 與葡萄柚汁",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfab474d-3272-41fd-a8ec-762dd1a84fa6",
+    "ingredient": "Levothyroxine",
+    "food_keys": [
+      "grapefruitjuice"
+    ],
+    "section": "Drug-Food Interactions",
+    "document_name": "DailyMed｜Levothyroxine 與葡萄柚汁",
+    "content": "Levothyroxine 口服錠仿單指出，葡萄柚汁可能延緩藥物吸收並降低生體可用率。 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfab474d-3272-41fd-a8ec-762dd1a84fa6",
+    "sha256": "9b689ceaf0e71e1457b31870d5085b54c49d72055b9cd7a89f97c9f11019576a"
+  },
+  {
+    "title": "DailyMed｜Lisinopril 與含鉀代鹽",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+    "ingredient": "Lisinopril",
+    "food_keys": [
+      "ksalt"
+    ],
+    "section": "Hyperkalemia / Patient Counseling Information",
+    "document_name": "DailyMed｜Lisinopril 與含鉀代鹽",
+    "content": "服用 ZESTRIL（Lisinopril）時，含鉀代鹽可能增加高血鉀風險。使用含鉀代鹽前先詢問醫師。 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+    "sha256": "773d5347e08a12f74b72071a990f0342f3fef02a86f9d5735f11fd96570fe63a"
+  },
+  {
+    "title": "DailyMed｜Metformin 與過量飲酒",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=239834b0-121a-4903-b3ee-90bb4db4753b",
+    "ingredient": "Metformin",
+    "food_keys": [
+      "alcohol"
+    ],
+    "section": "Patient information / What should I avoid",
+    "document_name": "DailyMed｜Metformin 與過量飲酒",
+    "content": "Metformin 口服錠仿單提醒，短時間大量飲酒或經常過量飲酒會增加乳酸中毒的風險。單次看到酒精飲品無法推斷是否過量。 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=239834b0-121a-4903-b3ee-90bb4db4753b",
+    "sha256": "c65d89ea6c5bf15dfe05406ec7075abc6ce3b4289f05114004aae89ce1fc0ec7"
+  },
+  {
+    "title": "DailyMed｜Nifedipine 與葡萄柚",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=8d247bfb-8309-4cb8-847c-b4619a3d36d8",
+    "ingredient": "Nifedipine",
+    "food_keys": [
+      "grapefruit"
+    ],
+    "section": "Clinical Pharmacology / Grapefruit Juice",
+    "document_name": "DailyMed｜Nifedipine 與葡萄柚",
+    "content": "ADALAT CC（Nifedipine）緩釋錠仿單說明，葡萄柚汁會抑制與 CYP3A 有關的首渡代謝，增加藥物暴露量。服藥期間應避開葡萄柚及葡萄柚汁。 來源 https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=8d247bfb-8309-4cb8-847c-b4619a3d36d8",
+    "sha256": "6856f584462d60ad9b175425cc933674f03b83c1541331b19ae22d0ab423dff8"
+  },
+  {
+    "title": "DailyMed｜Simvastatin 與葡萄柚汁",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=30fe2447-4dd3-43e6-bac5-0f754ab77c3a",
+    "ingredient": "Simvastatin",
+    "food_keys": [
+      "grapefruit"
+    ],
+    "section": "Drug Interactions / Grapefruit Juice",
+    "document_name": "DailyMed｜Simvastatin 與葡萄柚汁",
+    "content": "Simvastatin 口服錠仿單提醒，葡萄柚汁可能使血中藥物濃度升高，增加肌肉病變及橫紋肌溶解的風險。服藥期間應避開葡萄柚汁。 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=30fe2447-4dd3-43e6-bac5-0f754ab77c3a",
+    "sha256": "1321937075b8c6296a9bdb4ba65e37f86b4d3832eb15f703f83c1617c6df5213"
+  },
+  {
+    "title": "DailyMed｜Tacrolimus 與葡萄柚",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b310c6b-e035-4e44-9573-4001d58b2ad5",
+    "ingredient": "Tacrolimus",
+    "food_keys": [
+      "grapefruit"
+    ],
+    "section": "2.1 / 7.2 Drug Interactions",
+    "document_name": "DailyMed｜Tacrolimus 與葡萄柚",
+    "content": "Tacrolimus 膠囊仿單提醒，葡萄柚及葡萄柚汁可能使全血藥物濃度升高，增加嚴重不良反應風險。服藥期間應避開葡萄柚及葡萄柚汁。 來源 https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b310c6b-e035-4e44-9573-4001d58b2ad5",
+    "sha256": "244053b796b352309ee958dcb2ba30fad9af73726bc12510a6ecc4d9cc68c707"
+  }
+]

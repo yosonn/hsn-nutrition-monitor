@@ -1,0 +1,24 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'API_HSN' Or '$(MSBuildProjectName)' == 'API_HSN_DDM' Or '$(MSBuildProjectName)' == 'WEB_HSN' Or '$(MSBuildProjectName)' == 'P0.Contracts' Or '$(MSBuildProjectName)' == 'P3.Contracts' Or '$(MSBuildProjectName)' == 'P4.Contracts' Or '$(MSBuildProjectName)' == 'P6.Contracts'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/FoodSafety.cs" Link="Shared/FoodSafety.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'API_HSN' Or '$(MSBuildProjectName)' == 'API_HSN_DDM' Or '$(MSBuildProjectName)' == 'WEB_HSN' Or '$(MSBuildProjectName)' == 'P3.Contracts'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/LeftoverAmounts.cs" Link="Shared/LeftoverAmounts.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'API_HSN' Or '$(MSBuildProjectName)' == 'API_HSN_DDM' Or '$(MSBuildProjectName)' == 'WEB_HSN' Or '$(MSBuildProjectName)' == 'P3.Contracts' Or '$(MSBuildProjectName)' == 'P5a.Contracts'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/MealEstimateNotes.cs" Link="Shared/MealEstimateNotes.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.LocalDbAcceptance'))">
+    <Compile Include="$(MSBuildThisFileDirectory)API_HSN/tests/IsolatedDatabaseConnection.cs" Link="IsolatedDatabaseConnection.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'API_HSN' Or '$(MSBuildProjectName)' == 'API_HSN_DDM' Or '$(MSBuildProjectName)' == 'WEB_HSN' Or '$(MSBuildProjectName)' == 'F12.Contracts' Or '$(MSBuildProjectName)' == 'P3.Contracts' Or '$(MSBuildProjectName)' == 'P5b.Contracts'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/MealPhotoFormat.cs" Link="Shared/MealPhotoFormat.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'F12.Contracts' Or '$(MSBuildProjectName)' == 'F12.LocalDbAcceptance' Or '$(MSBuildProjectName)' == 'MealIntegrity.LocalDbAcceptance' Or '$(MSBuildProjectName)' == 'P3.Contracts' Or '$(MSBuildProjectName)' == 'P5b.Contracts' Or '$(MSBuildProjectName)' == 'P5b.LocalDbAcceptance' Or '$(MSBuildProjectName)' == 'P5e.Acceptance'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/Tests/PhotoFixtures.cs" Link="PhotoFixtures.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'API_HSN' Or '$(MSBuildProjectName)' == 'API_HSN_DDM' Or '$(MSBuildProjectName)' == 'P4.Contracts'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/ReviewedMedication.cs" Link="Shared/ReviewedMedication.cs" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)workflows/school/references/c235-rule-briefs.json" LogicalName="HSN.C235.RuleBriefs.json" />
+  </ItemGroup>
+</Project>

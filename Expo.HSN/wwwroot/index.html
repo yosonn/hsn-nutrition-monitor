@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7f3">
+  <meta name="referrer" content="no-referrer">
+  <title>營養體驗站｜HSN 居家智慧營養監測系統</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M3 6.5h3l2-3h8l2 3h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="album" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m4 18 4-4 3 3 5-6 5 6"/></symbol>
+    <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3M8 21H5q-2 0-2-2v-3M2 12h20"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><path d="M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3Zm2 5v5m0 3v.2"/></symbol>
+    <symbol id="privacy" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5ZM8 12l3 3 5-6"/></symbol>
+    <symbol id="general" viewBox="0 0 24 24"><path d="M2 11h20q-1 8-10 8T2 11Zm6 10h8M8 8c2-3-2-2 0-5m5 5c2-3-2-2 0-5m5 5c2-3-2-2 0-5"/></symbol>
+    <symbol id="vegetarian" viewBox="0 0 24 24"><path d="M6 18C-1 8 13 5 20 3c2 14-4 20-14 15Zm-3 3 12-11"/></symbol>
+    <symbol id="journal" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M10 8h6m-6 4h5M3 7h4m-4 5h4m-4 5h4"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6m6 5a9 9 0 0 1-16 4l-2-3m0 6v-6h6"/></symbol>
+    <symbol id="portion" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2Zm9 2v15"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9ZM19 1v6m-3-3h6"/></symbol>
+    <symbol id="egg" viewBox="0 0 24 24"><path d="M5 14c0-4.5 3.5-12 7-12s7 7.5 7 12a7 7 0 1 1-14 0Z"/><circle cx="12" cy="14" r="3"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path fill="#fff" d="M7 17h22q-1 10-11 10T7 17ZM17 15Q9 16 9 9q8-1 8 6Z"/><path fill="#c3e797" d="M18 15Q18 7 28 7q-1 9-10 8Z"/></svg>HSN<span>營養體驗站</span></div>
+      <div class="top-actions"><div id="status" role="status" class="status">連線中</div>
+        <button id="finish" class="quiet" hidden>結束體驗</button>
+      </div>
+    </div>
+    <nav class="wrap" aria-label="體驗功能">
+      <button data-screen="scan" aria-current="page"><svg class="icon"><use href="#scan"/></svg>看餐點</button>
+      <button data-screen="day"><svg class="icon"><use href="#journal"/></svg>體驗日誌<span id="count" hidden></span></button>
+      <button data-screen="recipe"><svg class="icon"><use href="#book"/></svg>找食譜</button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <noscript>請啟用 JavaScript 再重新載入。</noscript>
+    <div class="intro">
+      <h1 tabindex="-1" id="title">今天吃什麼？</h1>
+      <p id="intro">拍照或選範例，查看六項營養與飲食提醒。</p>
+    </div>
+    <ol id="steps" aria-label="辨識進度">
+      <li aria-current="step"><span>1</span>選照片</li>
+      <li><span>2</span>確認上傳</li>
+      <li><span>3</span>看結果</li>
+    </ol>
+    <div id="notice" class="notice" role="alert" hidden>
+      <span id="message"></span><button class="secondary" id="retry" hidden>重新連線</button>
+    </div>
+    <div class="layout" id="layout">
+      <section class="capture" aria-labelledby="photo-label">
+        <div class="section-title" id="photo-title">
+          <h2 id="photo-label">選擇餐點照片</h2>
+          <button class="quiet" id="remove" hidden><svg class="icon"><use href="#refresh"/></svg>換照片</button>
+        </div>
+        <div id="frame" class="frame">
+          <svg id="plate" viewBox="0 0 360 194" aria-hidden="true">
+            <defs>
+              <pattern id="dot" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.3" fill="#a2cab6"/></pattern>
+              <g id="broccoli">
+                <path d="M1 2 13 21l-5 2-8-11-2 3-3-3 5-5-4-5Z" fill="#b5d568"/>
+                <path d="M-4-8C-13-5-12 2-8 4q5 6 11 2 10 2 10-6 1-7-6-7-5-9-11-1" fill="#27704b"/>
+                <circle cx="-4" cy="-3" r="6.5" fill="#569548"/><circle cx="5" cy="-5" r="5" fill="#8ab74d"/>
+              </g>
+            </defs>
+            <rect x="30" y="15" width="300" height="164" fill="url(#dot)" opacity=".42"/>
+            <path d="M57 53V39q0-9 9-9h14m200 0h14q9 0 9 9v14m0 88v14q0 9-9 9h-14m-200 0H66q-9 0-9-9v-14" fill="none" stroke="#498875" stroke-width="3.5" stroke-linecap="round"/>
+            <g transform="rotate(-11 180 97)">
+              <ellipse cx="179" cy="104" rx="78" ry="77" fill="#b5d6c3" opacity=".69"/>
+              <circle cx="180" cy="96" r="76" fill="#fffef9"/>
+              <circle cx="180" cy="96" r="65" fill="#f4efdf" stroke="#c6ded0" stroke-width="2.2"/>
+              <path d="M128 114q-9-12 1-24-6-8 1-13-3-8 6-11-1-10 8-10 0-8 12-7 4-10 15-4 7-4 11 1 11 1 10 11 11 6 4 14 2 10-7 13 1 12-14 14Z" fill="white"/>
+              <path d="m140 81 3-3m11-8-2-3m8 13 3 1m10-11 3-3m-11-9h3m-23 33h3m-12 8 3-2m43-42 3 4" stroke="#e8dcc1" stroke-linecap="round" stroke-width="3"/>
+              <use href="#broccoli" transform="translate(201 53) rotate(33) scale(1.06)"/>
+              <use href="#broccoli" transform="translate(216 68) rotate(75) scale(1.25)"/>
+              <use href="#broccoli" transform="translate(195 77) rotate(31) scale(1.2)"/>
+              <g transform="rotate(-13 174 108)">
+                <rect x="127" y="92" width="91" height="42" rx="17" fill="#b15632"/>
+                <rect x="127" y="87" width="91" height="40" rx="17" fill="#f4834c"/>
+                <path d="M139 90c-1 9 18 14 10 36m6-39c-3 16 18 17 11 40m5-40c-3 16 18 17 11 40m5-40c-3 16 18 17 11 40m5-40c-3 13 9 15 11 30" stroke="#ffcb95" stroke-width="4" fill="none"/>
+                <path d="M151 95l4 3m14 11 4-2m-12 13 5-1m15-28 4 1m11 16 5-1" stroke="#865232" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <path d="M197 144q10-13 25-15-3 16-25 15" fill="#65984f"/>
+              <circle cx="222" cy="106" r="11" fill="#cf4424"/><circle cx="220" cy="104" r="9" fill="#ee6241"/>
+              <circle cx="211" cy="124" r="10" fill="#e1462b"/><path d="M215 101l2-2m-12 24 2-3" stroke="#ffb48f" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+            <path d="m260 50 15 89m-6-92 11 91" stroke="#956b45" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <img id="preview" alt="即將辨識的餐點" hidden>
+          <div id="scanning" hidden></div>
+          <span id="photo-progress" role="status" hidden>正在處理照片…</span>
+        </div>
+        <p id="lan-notice" class="notice" hidden>區網未加密，請只拍展示餐點。</p>
+        <div id="sources">
+          <div class="buttons">
+            <button id="take" class="primary"><svg class="icon"><use href="#camera"/></svg>拍照</button>
+            <button id="choose" class="secondary"><svg class="icon"><use href="#album"/></svg>從相簿選擇</button>
+            <input type="file" id="camera-file" accept="image/*" capture="environment" hidden>
+            <input type="file" id="file" accept="image/*" hidden>
+          </div>
+        </div>
+      </section>
+      <section id="samples-box" hidden>
+        <div class="section-title"><h2>範例餐點</h2><small>點一張開始</small></div>
+        <div id="samples"></div>
+      </section>
+      <section id="settings" hidden aria-label="確認上傳">
+        <div class="confirm">
+          <button class="primary submit" id="submit" aria-describedby="submit-help" disabled>
+            <svg class="icon"><use href="#upload"/></svg><span id="submit-label">上傳並開始辨識</span>
+          </button>
+          <p id="submit-help" role="status">使用一般飲食，或在下方選擇情境。</p>
+        </div>
+        <div class="panel">
+          <div class="section-title"><h2 id="scenario">模擬飲食設定</h2><small>選填・可複選</small></div>
+          <div id="profiles" class="profiles" role="group" aria-labelledby="scenario"></div>
+          <p class="hint">請勿填寫真實病歷。高血壓情境以每日鈉 2,000 毫克為模擬目標。</p>
+        </div>
+        <button id="back-result" class="secondary wide" hidden>返回原本結果</button>
+      </section>
+      <section class="panel waiting" id="waiting" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <div role="status"><h2 id="stage">正在辨識餐點</h2><p class="hint" id="progress"></p></div>
+        <p id="elapsed"></p>
+        <button id="cancel" class="secondary">取消辨識</button>
+      </section>
+      <section class="result" id="result" hidden>
+        <div class="meal-heading">
+          <div><small id="weight"></small><h2 id="meal" tabindex="-1"></h2></div>
+          <button type="button" id="compare" class="quiet"><svg class="icon"><use href="#refresh"/></svg>換情境</button>
+        </div>
+        <div class="food-check">
+          <p id="ingredients"></p>
+          <div class="food-actions">
+            <button class="quiet" id="view-food" aria-haspopup="dialog" hidden>看食材位置</button>
+            <button class="quiet" id="edit-food">修正食材與份量</button>
+          </div>
+        </div>
+        <div id="missing-help" hidden>
+          <p id="missing-text" class="hint" role="status" hidden></p>
+          <div id="quick-food" class="clarify" role="group" aria-labelledby="quick-prompt" hidden>
+            <h3 id="quick-prompt"></h3>
+            <p class="hint">選一項，沿用整份重量重算營養與提醒。</p>
+            <div id="quick-choices" class="ingredients-choice"></div>
+          </div>
+        </div>
+        <p id="user-adjusted" class="hint" hidden>使用你調整的食材與份量試算。</p>
+        <div id="feedback"></div>
+        <section class="panel nutrition">
+          <div class="section-title"><h3>六項營養估算</h3><span id="intake-label" class="tag">整份餐點</span></div>
+          <dl id="nutrients" class="nutrients"></dl>
+          <div class="buttons">
+            <button id="leftovers" class="secondary"><svg class="icon"><use href="#portion"/></svg>比對剩食</button>
+            <button id="save" class="primary"><svg class="icon"><use href="#journal"/></svg><span id="save-label">記入日誌</span></button>
+          </div>
+          <p id="saved" role="status" hidden></p>
+          <div id="intake-changes" hidden></div>
+          <div id="food-breakdown" hidden></div>
+          <details id="basis" hidden>
+            <summary>這些數字怎麼算？</summary>
+            <p id="basis-method"></p>
+            <div id="basis-list"></div>
+            <p class="hint" id="basis-note"></p>
+          </details>
+        </section>
+        <section class="panel what-if" id="what-if" hidden aria-labelledby="try-heading">
+          <h3 id="try-heading">試看不同的飲食提醒</h3>
+          <p class="hint">選擇情境試算，不會改動設定或日誌。</p>
+          <div id="what-options" role="group" aria-labelledby="try-heading"></div>
+          <div id="what-response" aria-live="polite" aria-atomic="true"></div>
+          <p class="hint" id="what-note" hidden>AI 辨識可能有誤，有疑問請諮詢醫師或營養師。</p>
+        </section>
+        <section class="panel insight">
+          <h3><svg class="icon"><use href="#spark"/></svg>這一餐怎麼吃</h3>
+          <p id="summary"></p>
+          <details id="report"><summary>查看本餐詳細分析</summary><p id="detail" class="report"></p></details>
+          <p class="hint">AI 辨識與估算可能有誤，有疑問請諮詢醫師或營養師。</p>
+        </section>
+        <div class="buttons">
+          <button id="again" class="primary">再試一餐</button>
+          <button id="to-recipes" class="secondary">用本餐找食譜</button>
+        </div>
+        <details id="handoff" class="panel">
+          <summary>接續桌機完整分析</summary>
+          <p class="hint">僅傳送餐點照和原始辨識結果。試算、模擬設定、日誌與剩食不會帶入。工作人員確認後可存入桌機日誌。請勿傳送私人照片。</p>
+          <button class="secondary" id="share">同意交給組員，取得代碼</button>
+          <p role="status" id="pin"></p>
+        </details>
+      </section>
+    </div>
+    <p class="privacy" id="privacy-copy"><svg class="icon"><use href="#privacy"/></svg>只拍餐點，避開人臉與個資。照片不會自動存入桌機日誌。</p>
+    <section id="options" hidden>
+      <button id="edit-profile" class="profile-bar"><svg class="icon"><use href="#person"/></svg>
+        <span><small>模擬飲食設定</small><b id="selection">一般飲食</b></span><em>變更</em>
+      </button>
+    </section>
+    <section id="day" hidden aria-label="體驗日誌">
+      <div class="panel empty" id="empty">
+        <svg class="icon"><use href="#journal"/></svg>
+        <h2>還沒有餐點</h2><p>辨識後按「記入日誌」，就能比較每一餐，再把剩食扣掉。</p>
+        <button class="primary" id="first">加入第一餐</button>
+      </div>
+      <div id="entries" hidden>
+        <section class="panel">
+          <div class="section-title"><h2>實際攝取估算</h2><span class="tag" id="log-size"></span></div>
+          <dl id="totals" class="nutrients"></dl>
+          <p id="total-note" class="hint"></p>
+          <details id="day-goal" class="goal">
+            <summary id="goal-summary">試算每日目標</summary>
+            <p class="hint">選一項想追蹤的營養，試算今天已吃的量和下一餐。比較值只留在此頁，不影響飲食提醒。</p>
+            <div class="goal-fields">
+              <label>營養項目<select id="goal-key" autocomplete="off"></select></label>
+              <label><span id="goal-label">每日目標</span>
+                <input id="goal-value" inputmode="decimal" type="text" enterkeyhint="done" maxlength="12" placeholder="輸入比較值" autocomplete="off" aria-describedby="goal-warning">
+              </label>
+            </div>
+            <p class="hint" id="goal-warning" role="status" hidden></p>
+            <div id="goal-result" role="status"></div>
+            <div class="goal-actions" hidden id="goal-actions">
+              <button id="goal-clear" class="quiet">清除目標</button>
+              <button id="goal-recipes" class="secondary">試算下一餐</button>
+            </div>
+          </details>
+          <button id="analyze-day" class="primary wide"><svg class="icon"><use href="#spark"/></svg>分析這一天</button>
+        </section>
+        <div class="panel insight" id="day-report" hidden>
+          <h3>整日分析</h3><p id="day-brief"></p>
+          <details><summary>查看整日詳細分析</summary><p id="day-detail" class="report"></p></details>
+          <p class="hint">AI 估算可能有誤，有疑問請諮詢醫師或營養師。</p>
+        </div>
+        <details class="panel intake-breakdown" id="breakdown" hidden>
+          <summary>各餐攝取比較</summary>
+          <label for="nutrient-choice">想比較哪一項？</label>
+          <select id="nutrient-choice"></select>
+          <div id="contributions" aria-live="polite"></div>
+        </details>
+        <div class="section-title"><h2>這次的餐點</h2><button id="add" class="quiet">＋ 再記一餐</button></div>
+        <div id="items"></div>
+      </div>
+    </section>
+    <section id="recipe" hidden aria-label="找食譜">
+      <div class="panel recipe-form">
+        <label class="match-option" id="link-meal" hidden>
+          <input type="checkbox" id="prefer-meal">
+          <span>優先找有相同食材的料理<small id="meal-reference"></small></span>
+        </label>
+        <div class="pair">
+          <label>餐別<select id="recipe-meal"><option>早餐</option><option>午餐</option><option selected>晚餐</option><option>點心</option><option>宵夜</option></select></label>
+          <label>取得方式<select id="source"><option value="eat_out">外食</option><option value="self_cook">自煮</option><option value="convenience_store">便利商店</option></select></label>
+        </div>
+        <button id="find" class="primary wide"><svg class="icon"><use href="#book"/></svg>找餐點搭配</button>
+      </div>
+      <div id="suggestions" aria-live="polite"></div>
+    </section>
+    <p class="expiry" id="expiry" hidden><span id="alias"></span><span id="time-left">本頁暫存 10 分鐘</span><br>重新整理或結束體驗會清除紀錄。</p>
+  </main>
+  <dialog id="point-dialog" aria-labelledby="point-title" aria-describedby="point-help">
+    <div class="section-title">
+      <h2 id="point-title">食材位置</h2>
+      <button class="close" id="close-point" aria-label="關閉餐點照片">×</button>
+    </div>
+    <div class="point-frame">
+      <img id="point-photo" alt="這次辨識的餐點">
+      <svg aria-hidden="true" id="point-layer" focusable="false">
+        <circle r="14" stroke="#193d38" stroke-width="7"></circle>
+        <circle r="14" stroke="#fff" stroke-width="4"></circle>
+        <circle r="14" stroke="#06806b" stroke-width="1.8"></circle>
+      </svg>
+    </div>
+    <p class="hint" id="point-help"></p>
+    <div id="point-options" role="group" aria-label="選擇要查看的食材"></div>
+    <p class="hint" id="point-label" role="status"></p>
+    <button id="point-edit" class="secondary wide">修正食材與份量</button>
+  </dialog>
+  <dialog id="trial-dialog" aria-labelledby="trial-title" aria-describedby="trial-method">
+    <div class="section-title">
+      <h2 id="trial-title">食譜營養試算</h2>
+      <button class="close" id="close-trial" aria-label="關閉試算"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <p id="trial-method" class="hint">以自煮備料估算，不含額外用油與調味。外食請以實際餐點為準。</p>
+    <div id="trial-mode" role="group" aria-label="試算方式" hidden></div>
+    <div id="trial-choices" role="group" aria-label="預計吃多少"></div>
+    <p id="trial-reference" class="hint" hidden></p>
+    <div id="trial-values" aria-live="polite" aria-atomic="true"></div>
+    <p id="trial-note" class="hint"></p>
+    <details id="trial-data">
+      <summary>每份用量與資料來源</summary>
+      <ul id="trial-inputs"></ul>
+    </details>
+  </dialog>
+  <dialog id="visitor-options" aria-labelledby="editor-heading">
+    <div class="section-title"><h2 id="editor-heading">模擬飲食設定</h2><button class="close" aria-label="關閉設定" id="close-options"><svg class="icon"><use href="#close"/></svg></button></div>
+    <p class="hint">可複選，僅用於本次體驗。高血壓情境的示範目標為每日鈉 2,000 毫克。</p>
+    <div id="other-profiles" class="profiles"></div>
+    <button id="apply" class="primary wide">套用設定</button>
+  </dialog>
+  <dialog id="correction" aria-labelledby="edit-title">
+    <div id="edit-body">
+      <div class="section-title"><h2 id="edit-title">修正食材與份量</h2><button class="close" id="close-edit" aria-label="取消修正"><svg class="icon"><use href="#close"/></svg></button></div>
+      <label for="grams">整份可食重量（公克）</label>
+      <input id="grams" inputmode="numeric" type="number" min="1" max="3000" step="1" required>
+      <h3>這餐吃了什麼？</h3>
+      <p class="hint">點一下移除不符的食材。清單與份量只用於這次試算。</p>
+      <div id="chosen" class="ingredients-choice" role="group" aria-label="這份餐點的食材"></div>
+      <div class="choose-food">
+        <label for="add-group">分類補選<select id="add-group"></select></label>
+        <label for="find-food">搜尋全部食材<input id="find-food" type="search" placeholder="輸入食材" maxlength="28" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
+      </div>
+      <p id="food-matches" class="hint" role="status" hidden></p>
+      <p id="replacement" class="hint" aria-live="polite" hidden></p>
+      <div id="food-pool" class="ingredients-choice" role="group" aria-label="可補選的食材"></div>
+      <p class="notice" id="edit-error" role="alert" hidden></p>
+    </div>
+    <div class="edit-actions"><button class="quiet" id="restore-food">還原辨識</button><button class="primary" id="apply-food">重新試算</button></div>
+  </dialog>
+  <dialog id="portion-dialog" aria-labelledby="portion-title">
+    <div class="section-title"><h2 id="portion-title">記入體驗日誌</h2><button id="close-portion" class="close" aria-label="取消調整"><svg class="icon"><use href="#close"/></svg></button></div>
+    <p id="portion-food"></p>
+    <label>餐別<select id="meal-type"><option>早餐</option><option>午餐</option><option>晚餐</option><option>點心</option><option>宵夜</option></select></label>
+    <section id="photo-check" hidden aria-label="餐後照片">
+      <div class="section-title"><h3>用餐後照估剩食</h3><button class="quiet" id="manual-left" hidden>改用手動</button></div>
+      <p class="hint" id="after-help">可選。拍下同一份餐點，或直接調整下方比例。</p>
+      <div id="after-sources">
+        <button id="example-after" class="secondary wide" hidden><svg class="icon"><use href="#portion"/></svg>試用這一餐的餐後範例</button>
+        <div class="buttons">
+          <button id="take-after" class="secondary"><svg class="icon"><use href="#camera"/></svg>拍餐後照</button>
+          <button id="pick-after" class="secondary"><svg class="icon"><use href="#album"/></svg>選餐後照</button>
+        </div>
+      </div>
+      <input type="file" hidden id="after-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+      <input type="file" hidden id="after-camera" accept="image/*" capture="environment">
+      <div id="photo-pair" hidden>
+        <figure><img id="before-image" alt="餐前照片"><figcaption>餐前</figcaption></figure>
+        <figure><img id="after-image" alt="餐後照片"><figcaption>餐後</figcaption></figure>
+      </div>
+      <p id="after-status" role="status" hidden></p>
+      <button class="primary wide" id="start-after" hidden>上傳餐後照並比對</button>
+      <button class="secondary wide" id="replace-after" hidden>重新選擇餐後照</button>
+      <button class="secondary wide" id="cancel-after" hidden>取消比對</button>
+    </section>
+    <div class="section-title"><h3>還剩多少？</h3><button id="all-eaten" class="quiet">全部吃完</button></div>
+    <p class="hint" id="portion-help">調整各食材剩下的比例。0% 是吃完，100% 是沒吃。</p>
+    <div id="sliders"></div>
+    <p class="notice" id="portion-error" hidden role="alert"></p>
+    <div class="portion-actions"><p id="left-preview" hidden aria-live="polite"></p><button class="primary wide" id="store-entry">儲存這一餐</button></div>
+  </dialog>
+  <dialog id="viewfinder" aria-labelledby="camera-title">
+    <h2 id="camera-title">請將整份餐點放入畫面</h2>
+    <video id="video" playsinline muted autoplay></video>
+    <div class="buttons">
+      <button class="primary" id="shutter" disabled><svg class="icon"><use href="#camera"/></svg>拍攝</button>
+      <button class="secondary" id="stop-camera">取消</button>
+    </div>
+  </dialog>
+</body>
+</html>

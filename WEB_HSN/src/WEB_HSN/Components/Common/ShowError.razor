@@ -1,0 +1,33 @@
+@if (showErrorPage)
+{
+    <div class="@ClassValue">
+        <MudAlert Severity="Severity.Error">
+            <MudText>@Exception?.Message @ErrorMessage</MudText>
+        </MudAlert>
+    </div>
+}
+
+@code
+{
+    [Parameter] public virtual string? Class { get; set; } = null;
+
+    protected string? ClassValue => string.Join(" ",
+        new[] { Class, "error-boundary", "ma-5", FullWidth ? "width-full" : "" }
+        .Where(c => !string.IsNullOrEmpty(c)));
+
+    [Parameter] public bool FullWidth { get; set; } = false;
+    [Parameter] public Exception Exception { get; set; } = null!;
+    [Parameter] public string ErrorMessage { get; set; } = null!;
+
+    bool showErrorPage;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            showErrorPage = true;
+            StateHasChanged();
+            await Task.CompletedTask;
+        }
+    }
+}
