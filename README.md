@@ -8,6 +8,8 @@
 
 我們做了一本可以拍兩次照片的飲食日誌。第一張拍剛拿到的便當，第二張拍吃完後的餐盒。系統把兩張照片放在一起比對，讓你逐項確認剩下多少飯、肉和菜，再計算這餐吃進去的營養。
 
+**關於這份程式碼**　我們在團隊的 HSN 專案一起開發，發表後才把成果整理到這裡。這個公開版可以在自己的電腦上跑完拍照、記剩食和營養分析。這裡的提交紀錄從整理作品集開始，早期開發過程可以看[團隊開發紀錄](docs/team.md)。
+
 [安裝與啟動](docs/setup.md)　·　[辨識評測](docs/evaluation.md)　·　[開發歷程](docs/team.md)　·　[驗收紀錄](docs/verification.md)
 
 **想直接試？** [下載 ZIP](https://github.com/yosonn/hsn-nutrition-monitor/archive/refs/heads/main.zip)，解壓縮後雙擊 `Start-HSN.cmd`。[第一次安裝請先看這裡](docs/setup.md#第一次安裝)
